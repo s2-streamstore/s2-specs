@@ -154,6 +154,7 @@ Every error surfaced to the caller exposes two predicates indicating what is saf
    | Response ending | Append session | Read session | Unary call |
    |---|---|---|---|
    | Non-2xx status, well-formed terminal frame, or SSE `error` event | `ServerError` (E2) | `ServerError` (E2) | `ServerError` (E2) |
+   | Non-`200` `2xx` status | `ProtocolError` | `ProtocolError` | — |
    | Clean end with pending batches | `ConnectionLostError` | — | — |
    | Clean end with any stop option (`count`, `bytes`, `until`, or `wait`) set | — | continue with refreshed `wait` if required by R10d; otherwise iteration finishes (R9a) | — |
    | Clean end with no stop option set | — | `ConnectionLostError` | — |
