@@ -162,6 +162,21 @@
       ]
     },
     {
+      "rule": "T9",
+      "name": "fresh established attempt immediate 401 before send fails without spinning",
+      "mode": "session",
+      "transport": "s2s",
+      "max_attempts": 3,
+      "steps": [
+        {"op": "submit", "id": "b1", "records": [{"body_len": 0}], "expect": "accepted"},
+        {"op": "expect_request", "attempt": 1},
+        {"op": "send_error", "status": 401, "code": "unauthorized", "message": "denied"},
+        {"op": "expect_attempt_closed"},
+        {"op": "await", "id": "b1", "expect": {"error": {"type": "ServerError", "status": 401, "code": "unauthorized", "has_no_side_effects": true, "is_retryable": false, "root_cause": "ServerError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 0, "last_ack": null}},
+        {"op": "close", "id": "c1", "expect": {"error": {"type": "ServerError", "status": 401, "code": "unauthorized", "has_no_side_effects": true, "is_retryable": false, "root_cause": "ServerError"}}}
+      ]
+    },
+    {
       "rule": "A1",
       "name": "unsolicited ack while idle fails session with ProtocolError without mutating state",
       "mode": "session",
@@ -246,6 +261,27 @@
       ]
     },
     {
+      "rule": "A2",
+      "name": "stateless match_seq_num overflow validation takes precedence over SessionClosedError on closed session",
+      "mode": "session",
+      "steps": [
+        {"op": "close", "id": "c1", "expect": "ok"},
+        {"op": "submit", "id": "bad", "records": [{"body_len": 0}], "match_seq_num": "18446744073709551615", "expect": {"error": {"type": "ValidationError", "has_no_side_effects": true, "is_retryable": false, "root_cause": "ValidationError"}}},
+        {"op": "submit", "id": "good", "records": [{"body_len": 0}], "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": null, "root_cause": "SessionClosedError"}}}
+      ]
+    },
+    {
+      "rule": "A2",
+      "name": "stateless record size validation takes precedence over SessionClosedError on closed producer",
+      "mode": "producer",
+      "max_batch_bytes": 32,
+      "steps": [
+        {"op": "close", "id": "c1", "expect": "ok"},
+        {"op": "submit", "id": "bad", "body_len": 64, "expect": {"error": {"type": "ValidationError", "has_no_side_effects": true, "is_retryable": false, "root_cause": "ValidationError"}}},
+        {"op": "submit", "id": "good", "body_len": 0, "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": null, "root_cause": "SessionClosedError"}}}
+      ]
+    },
+    {
       "rule": "A5",
       "name": "producer batch with fewer than 8 bytes remaining in max_batch_bytes submits immediately",
       "mode": "producer",
@@ -283,9 +319,32 @@
             {"op": "submit", "id": "r1", "body_len": 0, "expect": {"error": {"type": "ValidationError", "has_no_side_effects": true, "is_retryable": false, "root_cause": "ValidationError"}}},
             {"op": "send_ack", "start": {"seq_num": "9007199254740990", "timestamp": "100"}, "end": {"seq_num": "9007199254740991", "timestamp": "100"}, "tail": {"seq_num": "9007199254740991", "timestamp": "100"}},
             {"op": "await", "id": "r0", "expect": {"record_ack": {"seq_num": "9007199254740990"}}},
-            {"op": "close", "id": "c1", "expect": "ok"}
+            {"op": "close", "id": "c1", "expect": "ok"},
+            {"op": "submit", "id": "r2", "body_len": 0, "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": null, "root_cause": "SessionClosedError"}}}
           ]
         }
+      ]
+    },
+    {
+      "rule": "A4a",
+      "name": "producer waiter failing A2e at acceptance unblocks subsequent waiter and closed check precedes stateful A2e",
+      "mode": "producer",
+      "max_unacked_bytes": 1048576,
+      "max_batch_bytes": 1048576,
+      "match_seq_num": "18446744073709551614",
+      "steps": [
+        {"op": "submit", "id": "r0", "body_len": 600000, "expect": "accepted"},
+        {"op": "expect_request", "attempt": 1},
+        {"op": "expect_send", "record_count": 1, "match_seq_num": "18446744073709551614"},
+        {"op": "submit", "id": "r1", "body_len": 600000, "expect": "pending"},
+        {"op": "submit", "id": "r2", "body_len": 200000, "expect": "pending"},
+        {"op": "send_ack", "start": {"seq_num": "18446744073709551614", "timestamp": "100"}, "end": {"seq_num": "18446744073709551615", "timestamp": "100"}, "tail": {"seq_num": "18446744073709551615", "timestamp": "100"}},
+        {"op": "await", "id": "r0", "expect": {"record_ack": {"seq_num": "18446744073709551614"}}},
+        {"op": "await", "id": "r1", "expect": {"error": {"type": "ValidationError", "has_no_side_effects": true, "is_retryable": false, "root_cause": "ValidationError"}}},
+        {"op": "await", "id": "r2", "expect": {"error": {"type": "ValidationError", "has_no_side_effects": true, "is_retryable": false, "root_cause": "ValidationError"}}},
+        {"op": "check", "expect": {"is_open": true, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 1, "last_ack": {"start": {"seq_num": "18446744073709551614", "timestamp": "100"}, "end": {"seq_num": "18446744073709551615", "timestamp": "100"}, "tail": {"seq_num": "18446744073709551615", "timestamp": "100"}}}},
+        {"op": "close", "id": "c1", "expect": "ok"},
+        {"op": "submit", "id": "r3", "body_len": 0, "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": null, "root_cause": "SessionClosedError"}}}
       ]
     },
     {
