@@ -163,7 +163,7 @@
     },
     {
       "rule": "T9",
-      "name": "fresh established attempt immediate 401 before send fails without spinning",
+      "name": "fresh established attempt immediate 401 fails without spinning",
       "mode": "session",
       "transport": "s2s",
       "max_attempts": 3,
@@ -297,13 +297,15 @@
     },
     {
       "rule": "A5",
-      "name": "producer hitting end at max representable submits immediately and rejects next record without closing",
+      "name": "producer hitting end at max representable submits immediately, unblocks waiters on overflow, and checks closed before A5",
       "mode": "producer",
+      "max_unacked_bytes": 1048576,
+      "max_batch_bytes": 1048576,
       "match_seq_num": "9007199254740990",
       "steps": [
-        {"op": "submit", "id": "r0", "body_len": 0, "expect": "accepted"},
         {
           "if_representable": [
+            {"op": "submit", "id": "r0", "body_len": 0, "expect": "accepted"},
             {"op": "submit", "id": "r1", "body_len": 0, "expect": "accepted"},
             {"op": "close", "id": "c1", "pending": true},
             {"op": "expect_request", "attempt": 1},
@@ -314,20 +316,25 @@
             {"op": "await", "id": "c1", "expect": "ok"}
           ],
           "otherwise": [
+            {"op": "submit", "id": "r0", "body_len": 600000, "expect": "accepted"},
             {"op": "expect_request", "attempt": 1},
             {"op": "expect_send", "record_count": 1, "match_seq_num": "9007199254740990"},
-            {"op": "submit", "id": "r1", "body_len": 0, "expect": {"error": {"type": "ValidationError", "has_no_side_effects": true, "is_retryable": false, "root_cause": "ValidationError"}}},
+            {"op": "submit", "id": "r1", "body_len": 600000, "expect": "pending"},
+            {"op": "submit", "id": "r2", "body_len": 200000, "expect": "pending"},
             {"op": "send_ack", "start": {"seq_num": "9007199254740990", "timestamp": "100"}, "end": {"seq_num": "9007199254740991", "timestamp": "100"}, "tail": {"seq_num": "9007199254740991", "timestamp": "100"}},
             {"op": "await", "id": "r0", "expect": {"record_ack": {"seq_num": "9007199254740990"}}},
+            {"op": "await", "id": "r1", "expect": {"error": {"type": "ValidationError", "has_no_side_effects": true, "is_retryable": false, "root_cause": "ValidationError"}}},
+            {"op": "await", "id": "r2", "expect": {"error": {"type": "ValidationError", "has_no_side_effects": true, "is_retryable": false, "root_cause": "ValidationError"}}},
+            {"op": "check", "expect": {"is_open": true, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 1, "last_ack": {"start": {"seq_num": "9007199254740990", "timestamp": "100"}, "end": {"seq_num": "9007199254740991", "timestamp": "100"}, "tail": {"seq_num": "9007199254740991", "timestamp": "100"}}}},
             {"op": "close", "id": "c1", "expect": "ok"},
-            {"op": "submit", "id": "r2", "body_len": 0, "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": null, "root_cause": "SessionClosedError"}}}
+            {"op": "submit", "id": "r3", "body_len": 0, "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": null, "root_cause": "SessionClosedError"}}}
           ]
         }
       ]
     },
     {
       "rule": "A4a",
-      "name": "producer waiter failing A2e at acceptance unblocks subsequent waiter and closed check precedes stateful A2e",
+      "name": "producer waiter failing A5 sequence-number overflow at acceptance unblocks subsequent waiter and closed check precedes A5",
       "mode": "producer",
       "max_unacked_bytes": 1048576,
       "max_batch_bytes": 1048576,
@@ -484,9 +491,8 @@
       "connect_error": true,
       "steps": [
         {"op": "submit", "id": "a", "records": [{"body_len": 0}], "expect": "accepted"},
-        {"op": "submit", "id": "b", "records": [{"body_len": 0}], "expect": "accepted"},
         {"op": "await", "id": "a", "expect": {"error": {"type": "ConnectError", "has_no_side_effects": true, "is_retryable": true, "root_cause": "ConnectError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 0, "last_ack": null}},
-        {"op": "await", "id": "b", "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": {"type": "ConnectError"}, "root_cause": "ConnectError"}}},
+        {"op": "submit", "id": "b", "records": [{"body_len": 0}], "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": {"type": "ConnectError"}, "root_cause": "ConnectError"}}},
         {"op": "close", "id": "c1", "expect": {"error": {"type": "ConnectError", "has_no_side_effects": true, "is_retryable": true, "root_cause": "ConnectError"}}}
       ]
     },
@@ -842,6 +848,28 @@
         {"op": "expect_send", "record_count": 1},
         {"op": "send_ack", "start": {"seq_num": "2", "timestamp": "102"}, "end": {"seq_num": "3", "timestamp": "102"}, "tail": {"seq_num": "3", "timestamp": "102"}},
         {"op": "await", "id": "c", "expect": {"ack": {"start": {"seq_num": "2", "timestamp": "102"}, "end": {"seq_num": "3", "timestamp": "102"}, "tail": {"seq_num": "3", "timestamp": "102"}}}},
+        {"op": "close", "id": "c1", "expect": "ok"}
+      ]
+    },
+    {
+      "rule": "T6a",
+      "name": "server_draining during advised handover after progress moves without consuming retry budget",
+      "mode": "session",
+      "transport": "s2s",
+      "max_attempts": 1,
+      "steps": [
+        {"op": "submit", "id": "a", "records": [{"body_len": 0}], "expect": "accepted"},
+        {"op": "submit", "id": "b", "records": [{"body_len": 0}], "expect": "accepted"},
+        {"op": "expect_request", "attempt": 1},
+        {"op": "expect_send", "record_count": 1},
+        {"op": "expect_send", "record_count": 1},
+        {"op": "send_ack", "start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}, "reconnect_advised": true},
+        {"op": "await", "id": "a", "expect": {"ack": {"start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}}}},
+        {"op": "send_error", "status": 503, "code": "server_draining", "message": "draining"},
+        {"op": "expect_request", "attempt": 1, "new_connection": true},
+        {"op": "expect_send", "record_count": 1},
+        {"op": "send_ack", "start": {"seq_num": "1", "timestamp": "101"}, "end": {"seq_num": "2", "timestamp": "101"}, "tail": {"seq_num": "2", "timestamp": "101"}},
+        {"op": "await", "id": "b", "expect": {"ack": {"start": {"seq_num": "1", "timestamp": "101"}, "end": {"seq_num": "2", "timestamp": "101"}, "tail": {"seq_num": "2", "timestamp": "101"}}}},
         {"op": "close", "id": "c1", "expect": "ok"}
       ]
     },

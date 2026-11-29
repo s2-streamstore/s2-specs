@@ -104,7 +104,7 @@
       "expect": {"batches": [{"records": [0, 1], "match_seq_num": "9007199254740989"}], "end": "clean"}
     },
     {
-      "rule": "A2e",
+      "rule": "A5",
       "name": "match_seq_num crossing 2^53 - 1 emits full batch at max then fails on next record in JS",
       "options": {"max_batch_records": 10, "match_seq_num": "9007199254740990"},
       "records": [{"body_len": 0}, {"body_len": 0}, {"body_len": 0}],
@@ -115,7 +115,7 @@
       }
     },
     {
-      "rule": "A2e",
+      "rule": "A5",
       "name": "match_seq_num crossing 2^64 - 1 emits full batch at max then fails on next record",
       "options": {"max_batch_records": 10, "match_seq_num": "18446744073709551613"},
       "records": [{"body_len": 0}, {"body_len": 0}, {"body_len": 0}],
@@ -126,7 +126,7 @@
       }
     },
     {
-      "rule": "A2e",
+      "rule": "A5",
       "name": "starting match_seq_num at 2^53 - 1 with empty input ends cleanly",
       "options": {"match_seq_num": "9007199254740991"},
       "records": [],
@@ -134,7 +134,7 @@
       "expect": {"batches": [], "end": "clean"}
     },
     {
-      "rule": "A2e",
+      "rule": "A5",
       "name": "starting match_seq_num at 2^53 - 1 with one record fails in JS and succeeds on 64-bit",
       "options": {"match_seq_num": "9007199254740991"},
       "records": [{"body_len": 0}],
