@@ -194,6 +194,23 @@
     },
     {
       "rule": "A1",
+      "name": "unsolicited ack while idle fails producer with ProtocolError while preserving prior record ack",
+      "mode": "producer",
+      "transport": "s2s",
+      "max_batch_records": 1,
+      "steps": [
+        {"op": "submit", "id": "r0", "body_len": 0, "expect": "accepted"},
+        {"op": "expect_request", "attempt": 1},
+        {"op": "expect_send", "record_count": 1},
+        {"op": "send_ack", "start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}},
+        {"op": "await", "id": "r0", "expect": {"record_ack": {"seq_num": "0", "batch": {"start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}}}}},
+        {"op": "send_ack", "start": {"seq_num": "1", "timestamp": "101"}, "end": {"seq_num": "2", "timestamp": "101"}, "tail": {"seq_num": "2", "timestamp": "101"}},
+        {"op": "expect_attempt_closed"},
+        {"op": "close", "id": "c1", "expect": {"error": {"type": "ProtocolError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "ProtocolError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 1, "last_ack": {"start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}}}}
+      ]
+    },
+    {
+      "rule": "A1",
       "name": "invalid ack with tail before end fails with ProtocolError and preserves prior state",
       "mode": "session",
       "steps": [
