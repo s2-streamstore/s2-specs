@@ -319,35 +319,33 @@
       "max_unacked_bytes": 1048576,
       "max_batch_bytes": 1048576,
       "match_seq_num": "9007199254740990",
-      "steps": [
-        {
-          "if_representable": [
-            {"op": "submit", "id": "r0", "body_len": 0, "expect": "accepted"},
-            {"op": "submit", "id": "r1", "body_len": 0, "expect": "accepted"},
-            {"op": "close", "id": "c1", "pending": true},
-            {"op": "expect_request", "attempt": 1},
-            {"op": "expect_send", "record_count": 2, "match_seq_num": "9007199254740990"},
-            {"op": "send_ack", "start": {"seq_num": "9007199254740990", "timestamp": "100"}, "end": {"seq_num": "9007199254740992", "timestamp": "100"}, "tail": {"seq_num": "9007199254740992", "timestamp": "100"}},
-            {"op": "await", "id": "r0", "expect": {"record_ack": {"seq_num": "9007199254740990"}}},
-            {"op": "await", "id": "r1", "expect": {"record_ack": {"seq_num": "9007199254740991"}}},
-            {"op": "await", "id": "c1", "expect": "ok"}
-          ],
-          "otherwise": [
-            {"op": "submit", "id": "r0", "body_len": 600000, "expect": "accepted"},
-            {"op": "expect_request", "attempt": 1},
-            {"op": "expect_send", "record_count": 1, "match_seq_num": "9007199254740990"},
-            {"op": "submit", "id": "r1", "body_len": 600000, "expect": "pending"},
-            {"op": "submit", "id": "r2", "body_len": 200000, "expect": "pending"},
-            {"op": "send_ack", "start": {"seq_num": "9007199254740990", "timestamp": "100"}, "end": {"seq_num": "9007199254740991", "timestamp": "100"}, "tail": {"seq_num": "9007199254740991", "timestamp": "100"}},
-            {"op": "await", "id": "r0", "expect": {"record_ack": {"seq_num": "9007199254740990"}}},
-            {"op": "await", "id": "r1", "expect": {"error": {"type": "ValidationError", "has_no_side_effects": true, "is_retryable": false, "root_cause": "ValidationError"}}},
-            {"op": "await", "id": "r2", "expect": {"error": {"type": "ValidationError", "has_no_side_effects": true, "is_retryable": false, "root_cause": "ValidationError"}}},
-            {"op": "check", "expect": {"is_open": true, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 1, "last_ack": {"start": {"seq_num": "9007199254740990", "timestamp": "100"}, "end": {"seq_num": "9007199254740991", "timestamp": "100"}, "tail": {"seq_num": "9007199254740991", "timestamp": "100"}}}},
-            {"op": "close", "id": "c1", "expect": "ok"},
-            {"op": "submit", "id": "r3", "body_len": 0, "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": null, "root_cause": "SessionClosedError"}}}
-          ]
-        }
-      ]
+      "steps": {
+        "if_representable": [
+          {"op": "submit", "id": "r0", "body_len": 0, "expect": "accepted"},
+          {"op": "submit", "id": "r1", "body_len": 0, "expect": "accepted"},
+          {"op": "close", "id": "c1", "pending": true},
+          {"op": "expect_request", "attempt": 1},
+          {"op": "expect_send", "record_count": 2, "match_seq_num": "9007199254740990"},
+          {"op": "send_ack", "start": {"seq_num": "9007199254740990", "timestamp": "100"}, "end": {"seq_num": "9007199254740992", "timestamp": "100"}, "tail": {"seq_num": "9007199254740992", "timestamp": "100"}},
+          {"op": "await", "id": "r0", "expect": {"record_ack": {"seq_num": "9007199254740990"}}},
+          {"op": "await", "id": "r1", "expect": {"record_ack": {"seq_num": "9007199254740991"}}},
+          {"op": "await", "id": "c1", "expect": "ok"}
+        ],
+        "otherwise": [
+          {"op": "submit", "id": "r0", "body_len": 600000, "expect": "accepted"},
+          {"op": "expect_request", "attempt": 1},
+          {"op": "expect_send", "record_count": 1, "match_seq_num": "9007199254740990"},
+          {"op": "submit", "id": "r1", "body_len": 600000, "expect": "pending"},
+          {"op": "submit", "id": "r2", "body_len": 200000, "expect": "pending"},
+          {"op": "send_ack", "start": {"seq_num": "9007199254740990", "timestamp": "100"}, "end": {"seq_num": "9007199254740991", "timestamp": "100"}, "tail": {"seq_num": "9007199254740991", "timestamp": "100"}},
+          {"op": "await", "id": "r0", "expect": {"record_ack": {"seq_num": "9007199254740990"}}},
+          {"op": "await", "id": "r1", "expect": {"error": {"type": "ValidationError", "has_no_side_effects": true, "is_retryable": false, "root_cause": "ValidationError"}}},
+          {"op": "await", "id": "r2", "expect": {"error": {"type": "ValidationError", "has_no_side_effects": true, "is_retryable": false, "root_cause": "ValidationError"}}},
+          {"op": "check", "expect": {"is_open": true, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 1, "last_ack": {"start": {"seq_num": "9007199254740990", "timestamp": "100"}, "end": {"seq_num": "9007199254740991", "timestamp": "100"}, "tail": {"seq_num": "9007199254740991", "timestamp": "100"}}}},
+          {"op": "close", "id": "c1", "expect": "ok"},
+          {"op": "submit", "id": "r3", "body_len": 0, "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": null, "root_cause": "SessionClosedError"}}}
+        ]
+      }
     },
     {
       "rule": "A4a",
