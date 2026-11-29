@@ -430,10 +430,30 @@
       ]
     },
     {
-      "rule": "A5",
-      "name": "producer lookahead-full immediately submits partial batch when head waiter cannot fit",
+      "rule": "A5a",
+      "name": "producer submits partial batch immediately when a caller waits for capacity while owned session is idle",
       "mode": "producer",
-      "transport": "s2s",
+      "max_unacked_bytes": 1048576,
+      "max_batch_bytes": 1048576,
+      "steps": [
+        {"op": "submit", "id": "r0", "body_len": 614392, "expect": "accepted"},
+        {"op": "submit", "id": "r1", "body_len": 614392, "expect": "pending"},
+        {"op": "expect_request", "attempt": 1},
+        {"op": "expect_send", "record_count": 1},
+        {"op": "send_ack", "start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}},
+        {"op": "await", "id": "r0", "expect": {"record_ack": {"seq_num": "0"}}},
+        {"op": "await", "id": "r1", "expect": "accepted"},
+        {"op": "close", "id": "c1", "pending": true},
+        {"op": "expect_send", "record_count": 1},
+        {"op": "send_ack", "start": {"seq_num": "1", "timestamp": "101"}, "end": {"seq_num": "2", "timestamp": "101"}, "tail": {"seq_num": "2", "timestamp": "101"}},
+        {"op": "await", "id": "r1", "expect": {"record_ack": {"seq_num": "1"}}},
+        {"op": "await", "id": "c1", "expect": "ok", "state": {"is_open": false, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 2, "last_ack": {"start": {"seq_num": "1", "timestamp": "101"}, "end": {"seq_num": "2", "timestamp": "101"}, "tail": {"seq_num": "2", "timestamp": "101"}}}}
+      ]
+    },
+    {
+      "rule": "A5a",
+      "name": "producer submits lingering partial batch when owned session becomes idle with a waiter still blocked",
+      "mode": "producer",
       "max_unacked_bytes": 1048576,
       "max_batch_bytes": 1048576,
       "steps": [
@@ -443,9 +463,9 @@
         {"op": "expect_send", "record_count": 1},
         {"op": "submit", "id": "r1", "body_len": 614392, "expect": "accepted"},
         {"op": "submit", "id": "r2", "body_len": 614392, "expect": "pending"},
-        {"op": "expect_send", "record_count": 1},
         {"op": "send_ack", "start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}},
         {"op": "await", "id": "f0", "expect": "ok"},
+        {"op": "expect_send", "record_count": 1},
         {"op": "send_ack", "start": {"seq_num": "1", "timestamp": "101"}, "end": {"seq_num": "2", "timestamp": "101"}, "tail": {"seq_num": "2", "timestamp": "101"}},
         {"op": "await", "id": "r1", "expect": {"record_ack": {"seq_num": "1"}}},
         {"op": "await", "id": "r2", "expect": "accepted"},
@@ -453,35 +473,6 @@
         {"op": "expect_send", "record_count": 1},
         {"op": "send_ack", "start": {"seq_num": "2", "timestamp": "102"}, "end": {"seq_num": "3", "timestamp": "102"}, "tail": {"seq_num": "3", "timestamp": "102"}},
         {"op": "await", "id": "r2", "expect": {"record_ack": {"seq_num": "2"}}},
-        {"op": "await", "id": "c1", "expect": "ok", "state": {"is_open": false, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 3, "last_ack": {"start": {"seq_num": "2", "timestamp": "102"}, "end": {"seq_num": "3", "timestamp": "102"}, "tail": {"seq_num": "3", "timestamp": "102"}}}}
-      ]
-    },
-    {
-      "rule": "A5",
-      "name": "producer lookahead-full re-evaluates and submits partial batch when head waiter cancels",
-      "mode": "producer",
-      "transport": "s2s",
-      "max_unacked_bytes": 1048576,
-      "max_batch_bytes": 1048576,
-      "steps": [
-        {"op": "submit", "id": "r0", "body_len": 614392, "expect": "accepted"},
-        {"op": "flush", "id": "f0", "pending": true},
-        {"op": "expect_request", "attempt": 1},
-        {"op": "expect_send", "record_count": 1},
-        {"op": "submit", "id": "r1", "body_len": 307192, "expect": "accepted"},
-        {"op": "submit", "id": "r2", "body_len": 204792, "expect": "pending"},
-        {"op": "submit", "id": "r3", "body_len": 819192, "expect": "pending"},
-        {"op": "cancel_submit", "id": "r2"},
-        {"op": "expect_send", "record_count": 1},
-        {"op": "send_ack", "start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}},
-        {"op": "await", "id": "f0", "expect": "ok"},
-        {"op": "send_ack", "start": {"seq_num": "1", "timestamp": "101"}, "end": {"seq_num": "2", "timestamp": "101"}, "tail": {"seq_num": "2", "timestamp": "101"}},
-        {"op": "await", "id": "r1", "expect": {"record_ack": {"seq_num": "1"}}},
-        {"op": "await", "id": "r3", "expect": "accepted"},
-        {"op": "close", "id": "c1", "pending": true},
-        {"op": "expect_send", "record_count": 1},
-        {"op": "send_ack", "start": {"seq_num": "2", "timestamp": "102"}, "end": {"seq_num": "3", "timestamp": "102"}, "tail": {"seq_num": "3", "timestamp": "102"}},
-        {"op": "await", "id": "r3", "expect": {"record_ack": {"seq_num": "2"}}},
         {"op": "await", "id": "c1", "expect": "ok", "state": {"is_open": false, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 3, "last_ack": {"start": {"seq_num": "2", "timestamp": "102"}, "end": {"seq_num": "3", "timestamp": "102"}, "tail": {"seq_num": "3", "timestamp": "102"}}}}
       ]
     },
