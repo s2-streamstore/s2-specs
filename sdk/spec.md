@@ -155,7 +155,6 @@ Every error surfaced to the caller exposes two predicates indicating what is saf
    |---|---|---|---|
    | Idle append session, or established append attempt that made progress (T5a) and currently has no batch in flight (except a complete undecodable message or invalid ack, A1) | retire connection if `server_draining`/`hot_server` (T6); end attempt (T10), no error, no budget used | — | — |
    | Non-2xx status, well-formed terminal frame, or SSE `error` event | `ServerError` (E2) | `ServerError` (E2) | `ServerError` (E2) |
-   | Clean end after reconnect advice the session acted on, with all batches in flight acked | handover (T6a) | — | — |
    | Clean end with pending batches | `ConnectionLostError` | — | — |
    | Clean end with any stop option (`count`, `bytes`, `until`, or `wait`) set | — | continue with refreshed `wait` if required by R10d; otherwise iteration finishes (R9a) | — |
    | Clean end with no stop option set | — | `ConnectionLostError` | — |
