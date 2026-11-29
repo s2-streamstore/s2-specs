@@ -170,10 +170,10 @@
       "steps": [
         {"op": "submit", "id": "b1", "records": [{"body_len": 0}], "expect": "accepted"},
         {"op": "expect_request", "attempt": 1},
-        {"op": "send_error", "status": 401, "code": "unauthorized", "message": "denied"},
+        {"op": "send_error", "status": 401, "code": "authn", "message": "denied"},
         {"op": "expect_attempt_closed"},
-        {"op": "await", "id": "b1", "expect": {"error": {"type": "ServerError", "status": 401, "code": "unauthorized", "has_no_side_effects": true, "is_retryable": false, "root_cause": "ServerError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 0, "last_ack": null}},
-        {"op": "close", "id": "c1", "expect": {"error": {"type": "ServerError", "status": 401, "code": "unauthorized", "has_no_side_effects": true, "is_retryable": false, "root_cause": "ServerError"}}}
+        {"op": "await", "id": "b1", "expect": {"error": {"type": "ServerError", "status": 401, "code": "authn", "has_no_side_effects": true, "is_retryable": false, "root_cause": "ServerError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 0, "last_ack": null}},
+        {"op": "close", "id": "c1", "expect": {"error": {"type": "ServerError", "status": 401, "code": "authn", "has_no_side_effects": true, "is_retryable": false, "root_cause": "ServerError"}}}
       ]
     },
     {

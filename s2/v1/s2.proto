@@ -40,7 +40,6 @@ message AppendInput {
   // The total size of a batch of records may not exceed 1MiB of metered bytes.
   repeated AppendRecord records = 1;
   // Enforce that the sequence number issued to the first record matches.
-  // When set, `start.seq_num` in the resulting `AppendAck` equals `match_seq_num`.
   optional uint64 match_seq_num = 2;
   // Enforce a fencing token which must have been previously set by a `fence` command record.
   optional string fencing_token = 3;
@@ -51,10 +50,10 @@ message AppendAck {
   // Sequence number and timestamp of the first record that was appended.
   StreamPosition start = 1;
   // Sequence number of the last record that was appended + 1, and timestamp of the last record that was appended.
-  // `end.seq_num` equals `start.seq_num` plus the number of records appended, and `end.timestamp >= start.timestamp` (equal when appending one record).
+  // The difference between `end.seq_num` and `start.seq_num` will be the number of records appended.
   StreamPosition end = 2;
   // Sequence number that will be assigned to the next record on the stream, and timestamp of the last record on the stream.
-  // `tail.seq_num >= end.seq_num` and `tail.timestamp >= end.timestamp`; `tail` can be greater than `end` in case of concurrent appends.
+  // This can be greater than the `end` position in case of concurrent appends.
   StreamPosition tail = 3;
 }
 
