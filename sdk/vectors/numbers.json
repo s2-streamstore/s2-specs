@@ -11,9 +11,10 @@
     {"rule": "A2d", "field": "record.timestamp", "value": "-Infinity", "expect": "ValidationError"},
     {"rule": "A2d", "field": "record.timestamp", "value": "18446744073709551616", "expect": "ValidationError"},
     {"rule": "A2d", "field": "append.match_seq_num", "value": "0", "expect": "valid"},
-    {"rule": "A2d", "field": "append.match_seq_num", "value": "9007199254740991", "expect": "valid"},
+    {"rule": "A2d", "field": "append.match_seq_num", "value": "9007199254740990", "expect": "valid"},
     {"rule": "A2d", "field": "append.match_seq_num", "value": "9007199254740992", "expect": "valid_if_representable"},
-    {"rule": "A2d", "field": "append.match_seq_num", "value": "18446744073709551615", "expect": "valid_if_representable"},
+    {"rule": "A2e", "field": "append.match_seq_num", "value": "18446744073709551614", "expect": "valid_if_representable"},
+    {"rule": "A2e", "field": "append.match_seq_num", "value": "18446744073709551615", "expect": "ValidationError"},
     {"rule": "A2d", "field": "append.match_seq_num", "value": "-1", "expect": "ValidationError"},
     {"rule": "A2d", "field": "append.match_seq_num", "value": "1.5", "expect": "ValidationError"},
     {"rule": "A2d", "field": "append.match_seq_num", "value": "NaN", "expect": "ValidationError"},
@@ -186,6 +187,16 @@
     {"rule": "C2", "field": "batching.max_batch_bytes", "value": "8", "expect": "valid"},
     {"rule": "C2", "field": "batching.max_batch_bytes", "value": "1048576", "expect": "valid"},
     {"rule": "C2", "field": "batching.max_batch_bytes", "value": "1048577", "expect": "ValidationError"},
-    {"rule": "D5", "field": "batching.max_batch_bytes", "value": "NaN", "expect": "ValidationError"}
+    {"rule": "D5", "field": "batching.max_batch_bytes", "value": "NaN", "expect": "ValidationError"},
+    {"rule": "A2d", "field": "batching.match_seq_num", "value": "0", "expect": "valid"},
+    {"rule": "A2d", "field": "batching.match_seq_num", "value": "9007199254740991", "expect": "valid"},
+    {"rule": "A2d", "field": "batching.match_seq_num", "value": "9007199254740992", "expect": "valid_if_representable"},
+    {"rule": "A2d", "field": "batching.match_seq_num", "value": "18446744073709551615", "expect": "valid_if_representable"},
+    {"rule": "A2d", "field": "batching.match_seq_num", "value": "-1", "expect": "ValidationError"},
+    {"rule": "A2d", "field": "batching.match_seq_num", "value": "1.5", "expect": "ValidationError"},
+    {"rule": "A2d", "field": "batching.match_seq_num", "value": "NaN", "expect": "ValidationError"},
+    {"rule": "A2d", "field": "batching.match_seq_num", "value": "Infinity", "expect": "ValidationError"},
+    {"rule": "A2d", "field": "batching.match_seq_num", "value": "-Infinity", "expect": "ValidationError"},
+    {"rule": "A2d", "field": "batching.match_seq_num", "value": "18446744073709551616", "expect": "ValidationError"}
   ]
 }
