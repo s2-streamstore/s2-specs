@@ -880,6 +880,27 @@
       ]
     },
     {
+      "rule": "T6a",
+      "name": "retryable error before advised handover discards any pre-opened request and retries with attempt 2 on new connection",
+      "mode": "session",
+      "transport": "s2s",
+      "steps": [
+        {"op": "submit", "id": "a", "records": [{"body_len": 0}], "expect": "accepted"},
+        {"op": "submit", "id": "b", "records": [{"body_len": 0}], "expect": "accepted"},
+        {"op": "expect_request", "attempt": 1},
+        {"op": "expect_send", "record_count": 1},
+        {"op": "expect_send", "record_count": 1},
+        {"op": "send_ack", "start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}, "reconnect_advised": true},
+        {"op": "await", "id": "a", "expect": {"ack": {"start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}}}},
+        {"op": "disconnect"},
+        {"op": "expect_request", "attempt": 2, "new_connection": true},
+        {"op": "expect_send", "record_count": 1},
+        {"op": "send_ack", "start": {"seq_num": "1", "timestamp": "101"}, "end": {"seq_num": "2", "timestamp": "101"}, "tail": {"seq_num": "2", "timestamp": "101"}},
+        {"op": "await", "id": "b", "expect": {"ack": {"start": {"seq_num": "1", "timestamp": "101"}, "end": {"seq_num": "2", "timestamp": "101"}, "tail": {"seq_num": "2", "timestamp": "101"}}}},
+        {"op": "close", "id": "c1", "expect": "ok"}
+      ]
+    },
+    {
       "rule": "A7",
       "name": "append session flush succeeds even when a later batch fails",
       "mode": "session",
