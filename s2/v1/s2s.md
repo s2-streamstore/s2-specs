@@ -35,4 +35,4 @@ A server that is about to terminate sets the reconnect-advised flag on regular m
 * **Read** sessions should re-establish on a new connection.
 * **Append** sessions should stop sending inputs and half-close the request stream; the server acknowledges all accepted inputs and ends cleanly. A new session can be established concurrently and used once in-flight acknowledgements arrive.
 
-Sessions still attached when the server drains end with a terminal `503` (`server_draining`). Under severe load shedding, the server may also end a session with a terminal `502` (`hot_server`) and close the connection; clients should retire the connection and reconnect on a new one with backoff.
+Sessions still attached when the server drains end with a terminal `503` (`server_draining`). Under severe load shedding, the server may also end a session with a terminal `502` (`hot_server`) and close the connection.

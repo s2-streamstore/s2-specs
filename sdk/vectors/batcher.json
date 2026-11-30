@@ -97,7 +97,7 @@
     },
     {
       "rule": "A5",
-      "name": "match_seq_num reaching 2^53 - 1 completes cleanly on clean end",
+      "name": "match_seq_num reaching 2^53 - 1 completes cleanly",
       "options": {"max_batch_records": 10, "match_seq_num": "9007199254740989"},
       "records": [{"body_len": 0}, {"body_len": 0}],
       "input_end": "clean",

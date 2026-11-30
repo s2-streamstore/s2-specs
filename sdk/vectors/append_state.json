@@ -163,7 +163,7 @@
     },
     {
       "rule": "T9",
-      "name": "fresh established attempt immediate 401 fails without spinning",
+      "name": "fresh established attempt immediate 401 fails session without retrying",
       "mode": "session",
       "transport": "s2s",
       "max_attempts": 3,
@@ -314,7 +314,7 @@
     },
     {
       "rule": "A5",
-      "name": "producer hitting end at max representable submits immediately, unblocks waiters on overflow, and checks closed before A5",
+      "name": "producer at 2^53 - 2 chains cleanly on 64-bit, or submits at max representable and unblocks waiters on overflow in JS",
       "mode": "producer",
       "max_unacked_bytes": 1048576,
       "max_batch_bytes": 1048576,
