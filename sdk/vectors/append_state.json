@@ -604,7 +604,7 @@
     },
     {
       "rule": "A6a",
-      "name": "definite server_draining on attempt 1 does not mark batches may_have_been_appended",
+      "name": "definite server_draining on attempt 1 does not mark batches as may have been appended",
       "mode": "session",
       "transport": "s2s",
       "steps": [
