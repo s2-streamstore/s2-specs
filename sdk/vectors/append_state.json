@@ -560,7 +560,7 @@
     },
     {
       "rule": "A6a",
-      "name": "disconnect retried then 412 wraps both A and B in IndefiniteAppendError without triple wrapping",
+      "name": "disconnect retried then 412 wraps A and B in IndefiniteAppendError and leaves C at two wrapper layers",
       "mode": "session",
       "transport": "s2s",
       "steps": [
