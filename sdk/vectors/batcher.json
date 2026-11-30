@@ -105,19 +105,19 @@
     },
     {
       "rule": "A5",
-      "name": "match_seq_num crossing 2^53 - 1 emits full batch at max then fails on next record in JS",
+      "name": "match_seq_num crossing 2^53 - 1 drops partial batch and fails in JS",
       "options": {"max_batch_records": 10, "match_seq_num": "9007199254740990"},
       "records": [{"body_len": 0}, {"body_len": 0}, {"body_len": 0}],
       "input_end": "clean",
       "expect": {
         "if_representable": {"batches": [{"records": [0, 1, 2], "match_seq_num": "9007199254740990"}], "end": "clean"},
-        "otherwise": {"batches": [{"records": [0], "match_seq_num": "9007199254740990"}], "end": "ValidationError"}
+        "otherwise": {"batches": [], "end": "ValidationError"}
       }
     },
     {
       "rule": "A5",
-      "name": "match_seq_num crossing 2^64 - 1 emits full batch at max then fails on next record",
-      "options": {"max_batch_records": 10, "match_seq_num": "18446744073709551613"},
+      "name": "match_seq_num crossing 2^64 - 1 emits prior complete batch then fails on overflowing record",
+      "options": {"max_batch_records": 2, "match_seq_num": "18446744073709551613"},
       "records": [{"body_len": 0}, {"body_len": 0}, {"body_len": 0}],
       "input_end": "clean",
       "expect": {
