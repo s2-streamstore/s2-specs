@@ -20,7 +20,7 @@ _All integers use big-endian byte order. Messages smaller than 1 KiB should not 
 - Regular message is a Protobuf
 - Terminal message contains a 2-byte non-2xx HTTP status code (`300`–`599`), followed by JSON error information (corresponding to unary response behavior); any other status code is a protocol error
 
-A message's body decompresses to at most 2.5 MiB − 1 bytes, enough for any valid batch. Either side treats a message past these limits as a protocol error. A terminal message is never compressed and never carries reconnect advice (its non-terminal flag bits are ignored on receive).
+A message's body decompresses to at most 2.5 MiB − 1 bytes, enough for any valid batch. Either side treats a message past these limits as a protocol error. If compressing a payload within the decompressed limit would exceed the 2.5 MiB − 1 byte frame body limit (for example, an incompressible payload near the ceiling), the sender must transmit it uncompressed (`CC` = `00`). A terminal message is never compressed and never carries reconnect advice (its non-terminal flag bits are ignored on receive).
 
 #### Data flow
 
