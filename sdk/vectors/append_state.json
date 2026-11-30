@@ -683,6 +683,32 @@
       ]
     },
     {
+      "rule": "C12",
+      "name": "client close aborts open append session with in-flight batch and settles counters and subsequent submits",
+      "mode": "session",
+      "steps": [
+        {"op": "submit", "id": "b1", "records": [{"body_len": 0}], "expect": "accepted"},
+        {"op": "expect_request", "attempt": 1},
+        {"op": "expect_send", "record_count": 1},
+        {"op": "client_close"},
+        {"op": "await", "id": "b1", "expect": {"error": {"type": "AbortedError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "AbortedError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 0, "last_ack": null}},
+        {"op": "close", "id": "c1", "expect": {"error": {"type": "AbortedError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "AbortedError"}}},
+        {"op": "submit", "id": "b2", "records": [{"body_len": 0}], "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": {"type": "AbortedError"}, "root_cause": "AbortedError"}}}
+      ]
+    },
+    {
+      "rule": "C12",
+      "name": "client close aborts producer with lingering record and fails record with SessionClosedError",
+      "mode": "producer",
+      "steps": [
+        {"op": "submit", "id": "r0", "body_len": 2, "expect": "accepted"},
+        {"op": "check", "expect": {"is_open": true, "unacked_bytes": 10, "unacked_records": 1, "acked_records": 0, "last_ack": null}},
+        {"op": "client_close"},
+        {"op": "await", "id": "r0", "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": {"type": "AbortedError"}, "root_cause": "AbortedError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 0, "last_ack": null}},
+        {"op": "close", "id": "c1", "expect": {"error": {"type": "AbortedError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "AbortedError"}}}
+      ]
+    },
+    {
       "rule": "T2c",
       "name": "no_side_effects does not retry indefinite disconnect while batch is in flight",
       "mode": "session",
