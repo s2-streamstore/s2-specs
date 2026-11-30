@@ -10,7 +10,7 @@
     },
     {
       "rule": "A5b",
-      "name": "partial batch emitted immediately on clean input end",
+      "name": "partial batch emitted on clean input end",
       "options": {"max_batch_records": 10},
       "records": [{"body_len": 4}, {"body_len": 5}],
       "input_end": "clean",
@@ -58,7 +58,7 @@
     },
     {
       "rule": "A5",
-      "name": "single record matching exact max_batch_bytes emits immediately",
+      "name": "single record matching exact max_batch_bytes completes batch",
       "options": {"max_batch_bytes": 16},
       "records": [{"body_len": 8}, {"body_len": 0}],
       "input_end": "clean",
