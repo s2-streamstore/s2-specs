@@ -49,7 +49,7 @@ Rules in this specification—and choices left to individual SDKs—are guided b
 - **Closing, closed.** A session closes once, for one of the reasons listed in A8 or R9. An append session is **closing** from the moment `close()` is called until it finishes closing. A closing or closed session accepts no new work; work already accepted finishes according to A8 or R9, and a closed session opens no new request.
 - **Failure.** The error a session reports as the reason it closed: its final error (wrapped per A8) or `AbortedError`. A cleanly closed session has no failure.
 - **Tail.** The end-of-stream position reported by the server: the sequence number the next record will receive, and the timestamp of the last record. The server reports the tail alongside records near the end of the stream, and on its own as a **heartbeat** (an empty `ReadBatch` on `s2s`, or a `ping` event on SSE).
-- **Received, fetched, delivered.** On a read session, a server message or response ending is **received** when iteration decodes or observes it (R6b); a record is **fetched** once its batch is received, and **delivered** once iteration hands it to the caller. Records fetched in the current batch but not yet handed to the caller are buffered, not yet delivered.
+- **Received, fetched, delivered.** On an append session, a server message or response ending is **received** when the session observes it before ending the attempt (T10). On a read session, a server message or response ending is **received** when iteration decodes or observes it (R6b); a record is **fetched** once its batch is received, and **delivered** once iteration hands it to the caller. Records fetched in the current batch but not yet handed to the caller are buffered, not yet delivered.
 
 ## Error model
 
@@ -525,8 +525,8 @@ When TypeScript uses `fetch` (C5)—including unary calls alongside `s2s` sessio
 
 An SDK conforms to a revision when it satisfies every rule in that revision. Each SDK's README declares the revision it targets. To keep conformance verifiable:
 
-- Every testable rule has a test in each SDK tagged with its rule ID (such as `A6b`). When a rule has lettered sub-rules, each sub-rule is tagged individually; if the parent rule also states requirements beyond its sub-rules (such as `E2` or `T6`), the parent ID is tagged as well.
-- Any testable rule lacking a tagged test counts as unmet.
+- Every testable rule applicable to the SDK's transports and language (excluding rules scoped solely to transports or languages the SDK does not implement, such as `A6b` on an `s2s`-only SDK) has a test in that SDK tagged with its rule ID (such as `A6a`). When a rule has lettered sub-rules, each sub-rule is tagged individually; if the parent rule also states requirements beyond its sub-rules (such as `E2` or `T6`), the parent ID is tagged as well.
+- Any applicable testable rule lacking a tagged test counts as unmet.
 - Rules whose test cases are data-driven are defined in [`vectors/`](vectors/), and every SDK runs all vectors through its `s2-specs` submodule. Failing any vector counts as its rule being unmet.
 - Once a revision is finalized, any later revision lists its changed rule IDs in [Revisions](#revisions) so every SDK knows which tests to revisit.
 
