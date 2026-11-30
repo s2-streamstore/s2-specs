@@ -1,0 +1,211 @@
+{
+  "cases": [
+    {
+      "rule": "A5b",
+      "name": "empty input ends cleanly with no batches",
+      "options": {},
+      "records": [],
+      "input_end": "clean",
+      "expect": {"batches": [], "end": "clean"}
+    },
+    {
+      "rule": "A5b",
+      "name": "partial batch emitted on clean input end",
+      "options": {"max_batch_records": 10},
+      "records": [{"body_len": 4}, {"body_len": 5}],
+      "input_end": "clean",
+      "expect": {"batches": [{"records": [0, 1]}], "end": "clean"}
+    },
+    {
+      "rule": "A5",
+      "name": "exact max_batch_records completes batch",
+      "options": {"max_batch_records": 2},
+      "records": [{"body_len": 1}, {"body_len": 1}],
+      "input_end": "clean",
+      "expect": {"batches": [{"records": [0, 1]}], "end": "clean"}
+    },
+    {
+      "rule": "A5",
+      "name": "max_batch_records splits across multiple batches and trailing partial",
+      "options": {"max_batch_records": 2},
+      "records": [{"body_len": 0}, {"body_len": 0}, {"body_len": 0}, {"body_len": 0}, {"body_len": 0}],
+      "input_end": "clean",
+      "expect": {"batches": [{"records": [0, 1]}, {"records": [2, 3]}, {"records": [4]}], "end": "clean"}
+    },
+    {
+      "rule": "A5",
+      "name": "exact max_batch_bytes completes batch",
+      "options": {"max_batch_bytes": 20},
+      "records": [{"body_len": 2}, {"body_len": 2}],
+      "input_end": "clean",
+      "expect": {"batches": [{"records": [0, 1]}], "end": "clean"}
+    },
+    {
+      "rule": "A5",
+      "name": "max_batch_bytes overflow with 8 or more bytes remaining emits prior batch and starts next with overflow record",
+      "options": {"max_batch_bytes": 32},
+      "records": [{"body_len": 4}, {"body_len": 4}, {"body_len": 4}],
+      "input_end": "clean",
+      "expect": {"batches": [{"records": [0, 1]}, {"records": [2]}], "end": "clean"}
+    },
+    {
+      "rule": "A5",
+      "name": "fewer than 8 bytes remaining in max_batch_bytes completes batch before next record",
+      "options": {"max_batch_bytes": 25},
+      "records": [{"body_len": 4}, {"body_len": 4}, {"body_len": 4}],
+      "input_end": "clean",
+      "expect": {"batches": [{"records": [0, 1]}, {"records": [2]}], "end": "clean"}
+    },
+    {
+      "rule": "A5",
+      "name": "single record matching exact max_batch_bytes completes batch",
+      "options": {"max_batch_bytes": 16},
+      "records": [{"body_len": 8}, {"body_len": 0}],
+      "input_end": "clean",
+      "expect": {"batches": [{"records": [0]}, {"records": [1]}], "end": "clean"}
+    },
+    {
+      "rule": "A5",
+      "name": "fencing_token propagated to every batch",
+      "options": {"max_batch_records": 1, "fencing_token": "tok"},
+      "records": [{"body_len": 0}, {"body_len": 0}],
+      "input_end": "clean",
+      "expect": {"batches": [{"records": [0], "fencing_token": "tok"}, {"records": [1], "fencing_token": "tok"}], "end": "clean"}
+    },
+    {
+      "rule": "A5",
+      "name": "empty string fencing_token propagated to every batch",
+      "options": {"max_batch_records": 1, "fencing_token": ""},
+      "records": [{"body_len": 0}],
+      "input_end": "clean",
+      "expect": {"batches": [{"records": [0], "fencing_token": ""}], "end": "clean"}
+    },
+    {
+      "rule": "A5",
+      "name": "match_seq_num increments by each batch record count",
+      "options": {"max_batch_records": 2, "match_seq_num": "100"},
+      "records": [{"body_len": 0}, {"body_len": 0}, {"body_len": 0}, {"body_len": 0}, {"body_len": 0}],
+      "input_end": "clean",
+      "expect": {
+        "batches": [
+          {"records": [0, 1], "match_seq_num": "100"},
+          {"records": [2, 3], "match_seq_num": "102"},
+          {"records": [4], "match_seq_num": "104"}
+        ],
+        "end": "clean"
+      }
+    },
+    {
+      "rule": "A5",
+      "name": "match_seq_num reaching 2^53 - 1 completes cleanly",
+      "options": {"max_batch_records": 10, "match_seq_num": "9007199254740989"},
+      "records": [{"body_len": 0}, {"body_len": 0}],
+      "input_end": "clean",
+      "expect": {"batches": [{"records": [0, 1], "match_seq_num": "9007199254740989"}], "end": "clean"}
+    },
+    {
+      "rule": "A5",
+      "name": "match_seq_num crossing 2^53 - 1 drops partial batch and fails in JS",
+      "options": {"max_batch_records": 10, "match_seq_num": "9007199254740990"},
+      "records": [{"body_len": 0}, {"body_len": 0}, {"body_len": 0}],
+      "input_end": "clean",
+      "expect": {
+        "if_representable": {"batches": [{"records": [0, 1, 2], "match_seq_num": "9007199254740990"}], "end": "clean"},
+        "otherwise": {"batches": [], "end": "ValidationError"}
+      }
+    },
+    {
+      "rule": "A5",
+      "name": "match_seq_num crossing 2^64 - 1 emits prior complete batch then fails on overflowing record",
+      "options": {"max_batch_records": 2, "match_seq_num": "18446744073709551613"},
+      "records": [{"body_len": 0}, {"body_len": 0}, {"body_len": 0}],
+      "input_end": "clean",
+      "expect": {
+        "if_representable": {"batches": [{"records": [0, 1], "match_seq_num": "18446744073709551613"}], "end": "ValidationError"},
+        "otherwise": {"batches": [], "end": "ValidationError"}
+      }
+    },
+    {
+      "rule": "A5",
+      "name": "record overflowing both max_batch_bytes and 2^53 - 1 emits preceding partial batch before failing in JS",
+      "options": {"max_batch_bytes": 17, "match_seq_num": "9007199254740990"},
+      "records": [{"body_len": 1}, {"body_len": 1}],
+      "input_end": "clean",
+      "expect": {
+        "if_representable": {
+          "batches": [
+            {"records": [0], "match_seq_num": "9007199254740990"},
+            {"records": [1], "match_seq_num": "9007199254740991"}
+          ],
+          "end": "clean"
+        },
+        "otherwise": {
+          "batches": [{"records": [0], "match_seq_num": "9007199254740990"}],
+          "end": "ValidationError"
+        }
+      }
+    },
+    {
+      "rule": "A5",
+      "name": "record overflowing both max_batch_bytes and 2^64 - 1 emits preceding partial batch before failing",
+      "options": {"max_batch_bytes": 17, "match_seq_num": "18446744073709551614"},
+      "records": [{"body_len": 1}, {"body_len": 1}],
+      "input_end": "clean",
+      "expect": {
+        "if_representable": {"batches": [{"records": [0], "match_seq_num": "18446744073709551614"}], "end": "ValidationError"},
+        "otherwise": {"batches": [], "end": "ValidationError"}
+      }
+    },
+    {
+      "rule": "A5",
+      "name": "starting match_seq_num at 2^53 - 1 with empty input ends cleanly",
+      "options": {"match_seq_num": "9007199254740991"},
+      "records": [],
+      "input_end": "clean",
+      "expect": {"batches": [], "end": "clean"}
+    },
+    {
+      "rule": "A5",
+      "name": "starting match_seq_num at 2^53 - 1 with one record fails in JS and succeeds on 64-bit",
+      "options": {"match_seq_num": "9007199254740991"},
+      "records": [{"body_len": 0}],
+      "input_end": "clean",
+      "expect": {
+        "if_representable": {"batches": [{"records": [0], "match_seq_num": "9007199254740991"}], "end": "clean"},
+        "otherwise": {"batches": [], "end": "ValidationError"}
+      }
+    },
+    {
+      "rule": "A2a",
+      "name": "record exceeding max_batch_bytes drops partial batch and fails",
+      "options": {"max_batch_records": 2, "max_batch_bytes": 20},
+      "records": [{"body_len": 0}, {"body_len": 0}, {"body_len": 0}, {"body_len": 13}],
+      "input_end": "clean",
+      "expect": {"batches": [{"records": [0, 1]}], "end": "ValidationError"}
+    },
+    {
+      "rule": "A2a",
+      "name": "record exceeding 1 MiB drops partial batch and fails",
+      "options": {},
+      "records": [{"body_len": 0}, {"body_len": 1048569}],
+      "input_end": "clean",
+      "expect": {"batches": [], "end": "ValidationError"}
+    },
+    {
+      "rule": "A2d",
+      "name": "record with invalid timestamp drops partial batch and fails",
+      "options": {"max_batch_records": 2},
+      "records": [{"body_len": 0}, {"body_len": 0}, {"body_len": 0}, {"body_len": 0, "timestamp": "-1"}],
+      "input_end": "clean",
+      "expect": {"batches": [{"records": [0, 1]}], "end": "ValidationError"}
+    },
+    {
+      "rule": "A5b",
+      "name": "upstream input error drops partial batch and propagates error",
+      "options": {"max_batch_records": 2},
+      "records": [{"body_len": 0}, {"body_len": 0}, {"body_len": 0}],
+      "input_end": {"error": "upstream"},
+      "expect": {"batches": [{"records": [0, 1]}], "end": "upstream"}
+    }
+  ]
+}
