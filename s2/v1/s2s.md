@@ -33,6 +33,6 @@ A message's body decompresses to at most 2.5 MiB − 1 bytes, enough for any val
 A server that is about to terminate sets the reconnect-advised flag on regular messages:
 
 * **Read** sessions should re-establish on a new connection.
-* **Append** sessions should stop sending inputs and half-close the request stream; the server acknowledges all received inputs and ends cleanly. A new session can be established concurrently and used once in-flight acknowledgements arrive.
+* **Append** sessions should stop sending inputs and half-close the request stream; the server finishes processing all received inputs (acknowledging them and ending cleanly if none fail). A new session can be established concurrently and used once in-flight acknowledgements arrive.
 
 Sessions still attached when the server drains end with a terminal `503` (`server_draining`). Under severe load shedding, the server may also end a session with a terminal `502` (`hot_server`) and close the connection.

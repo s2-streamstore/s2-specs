@@ -747,7 +747,7 @@
     },
     {
       "rule": "T6b",
-      "name": "server_draining after partial ack resets budget and resends only unacked batch with attempt 1",
+      "name": "server_draining after partial ack resets budget and resends only pending batch with attempt 1",
       "mode": "session",
       "transport": "s2s",
       "steps": [
