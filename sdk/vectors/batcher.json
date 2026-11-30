@@ -127,6 +127,37 @@
     },
     {
       "rule": "A5",
+      "name": "record overflowing both max_batch_bytes and 2^53 - 1 emits preceding partial batch before failing in JS",
+      "options": {"max_batch_bytes": 17, "match_seq_num": "9007199254740990"},
+      "records": [{"body_len": 1}, {"body_len": 1}],
+      "input_end": "clean",
+      "expect": {
+        "if_representable": {
+          "batches": [
+            {"records": [0], "match_seq_num": "9007199254740990"},
+            {"records": [1], "match_seq_num": "9007199254740991"}
+          ],
+          "end": "clean"
+        },
+        "otherwise": {
+          "batches": [{"records": [0], "match_seq_num": "9007199254740990"}],
+          "end": "ValidationError"
+        }
+      }
+    },
+    {
+      "rule": "A5",
+      "name": "record overflowing both max_batch_bytes and 2^64 - 1 emits preceding partial batch before failing",
+      "options": {"max_batch_bytes": 17, "match_seq_num": "18446744073709551614"},
+      "records": [{"body_len": 1}, {"body_len": 1}],
+      "input_end": "clean",
+      "expect": {
+        "if_representable": {"batches": [{"records": [0], "match_seq_num": "18446744073709551614"}], "end": "ValidationError"},
+        "otherwise": {"batches": [], "end": "ValidationError"}
+      }
+    },
+    {
+      "rule": "A5",
       "name": "starting match_seq_num at 2^53 - 1 with empty input ends cleanly",
       "options": {"match_seq_num": "9007199254740991"},
       "records": [],
