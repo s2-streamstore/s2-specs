@@ -11,7 +11,7 @@ Keep server/API contracts and SDK requirements cleanly separated so they cannot 
 - **`s2/v1/s2s.md`:** Plain-language `s2s` session wire protocol embedded in public Mintlify docs; omit internal spec references, SDK jargon, client retry advice, and semantics owned by `s2.proto`, `openapi.json`, or `s2.dev/docs`.
 - **`sdk/spec.md`:** Normative SDK requirements only; avoid restating server behavior or API defaults unless an SDK relies on them, and keep `## Server guarantees` to minimal invariants linked to their source.
 - **`sdk/rationale.md`:** Informative design reasoning, trade-offs, cross-SDK notes, and server-rollout context; never normative rules, permissions, or exceptions missing from `sdk/spec.md`.
-- **`sdk/vectors/`:** Shared cross-SDK conformance vectors (Python, TypeScript, Go, Rust) aligned with `sdk/spec.md`, covering `2⁵³ − 1` boundaries (`D4`/`D5`) and sleep-free synchronization.
+- **`sdk/vectors/`:** Shared cross-SDK conformance vectors (Python, TypeScript, Go, Rust) aligned with `sdk/spec.md`.
 
 ## Cross-Cutting Changes
 
