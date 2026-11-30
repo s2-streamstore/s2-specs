@@ -6,7 +6,7 @@
 
 #### Message framing
 
-_All integers use big-endian byte order. Messages smaller than 1KiB should not be compressed._
+_All integers use big-endian byte order. Messages smaller than 1 KiB should not be compressed._
 
 **Length prefix** (3 bytes): Total message length (flag + body), at least 1 and at most 2.5 MiB
 
@@ -33,6 +33,6 @@ A message's body decompresses to at most 2.5 MiB − 1 bytes, enough for any val
 A server that is about to terminate sets the reconnect-advised flag on regular messages:
 
 * **Read** sessions should re-establish on a new connection.
-* **Append** sessions should stop sending inputs and half-close the request stream; the server finishes processing all received inputs (acknowledging them and ending cleanly if none fail). A new session can be established concurrently and used once in-flight acknowledgements arrive.
+* **Append** sessions should stop sending inputs and half-close the request stream; the server finishes processing all received inputs (acknowledging them and ending cleanly if none fail). A new session can be established concurrently and used once in-flight acknowledgments arrive.
 
 Sessions still attached when the server drains end with a terminal `503` (`server_draining`). Under severe load shedding, the server may also end a session with a terminal `502` (`hot_server`) and close the connection.
