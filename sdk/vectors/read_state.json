@@ -5,7 +5,7 @@
       "name": "unclamped seq_num start is known immediately",
       "start": {"seq_num": "10"},
       "steps": [
-        {"op": "check", "expect": {"next_seq_num": "10", "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}}
+        {"op": "check", "expect": {"next_seq_num": "10", "last_observed_tail": null, "is_caught_up": false}}
       ]
     },
     {
@@ -13,10 +13,10 @@
       "name": "clamped seq_num start past tail is unknown until first batch",
       "start": {"seq_num": "99", "clamp": true},
       "steps": [
-        {"op": "check", "expect": {"next_seq_num": null, "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}},
+        {"op": "check", "expect": {"next_seq_num": null, "last_observed_tail": null, "is_caught_up": false}},
         {"op": "receive_batch", "records": [{"seq_num": "5", "timestamp": "500"}, {"seq_num": "6", "timestamp": "501"}], "tail": {"seq_num": "7", "timestamp": "501"}},
-        {"op": "pull", "expect": {"iteration": {"record": "5"}, "next_seq_num": "6", "last_observed_tail": {"seq_num": "7", "timestamp": "501"}, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "6"}, "next_seq_num": "7", "last_observed_tail": {"seq_num": "7", "timestamp": "501"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "7", "timestamp": "501"}}}}
+        {"op": "pull", "expect": {"iteration": {"record": "5"}, "next_seq_num": "6", "last_observed_tail": {"seq_num": "7", "timestamp": "501"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "6"}, "next_seq_num": "7", "last_observed_tail": {"seq_num": "7", "timestamp": "501"}, "is_caught_up": true}}
       ]
     },
     {
@@ -24,10 +24,10 @@
       "name": "clamped seq_num start at or below tail is unknown until first batch",
       "start": {"seq_num": "2", "clamp": true},
       "steps": [
-        {"op": "check", "expect": {"next_seq_num": null, "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}},
+        {"op": "check", "expect": {"next_seq_num": null, "last_observed_tail": null, "is_caught_up": false}},
         {"op": "receive_batch", "records": [{"seq_num": "2", "timestamp": "200"}, {"seq_num": "3", "timestamp": "201"}], "tail": {"seq_num": "4", "timestamp": "201"}},
-        {"op": "pull", "expect": {"iteration": {"record": "2"}, "next_seq_num": "3", "last_observed_tail": {"seq_num": "4", "timestamp": "201"}, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "3"}, "next_seq_num": "4", "last_observed_tail": {"seq_num": "4", "timestamp": "201"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "4", "timestamp": "201"}}}}
+        {"op": "pull", "expect": {"iteration": {"record": "2"}, "next_seq_num": "3", "last_observed_tail": {"seq_num": "4", "timestamp": "201"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "3"}, "next_seq_num": "4", "last_observed_tail": {"seq_num": "4", "timestamp": "201"}, "is_caught_up": true}}
       ]
     },
     {
@@ -35,8 +35,9 @@
       "name": "omitted start resolves from first heartbeat",
       "start": {},
       "steps": [
-        {"op": "check", "expect": {"next_seq_num": null, "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "receive_heartbeat", "tail": {"seq_num": "7", "timestamp": "700"}, "expect": {"next_seq_num": "7", "last_observed_tail": {"seq_num": "7", "timestamp": "700"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "7", "timestamp": "700"}}}}
+        {"op": "check", "expect": {"next_seq_num": null, "last_observed_tail": null, "is_caught_up": false}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "7", "timestamp": "700"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "7", "last_observed_tail": {"seq_num": "7", "timestamp": "700"}, "is_caught_up": true}}
       ]
     },
     {
@@ -44,8 +45,9 @@
       "name": "tail_offset start resolves from first heartbeat",
       "start": {"tail_offset": "0"},
       "steps": [
-        {"op": "check", "expect": {"next_seq_num": null, "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "receive_heartbeat", "tail": {"seq_num": "10", "timestamp": "1000"}, "expect": {"next_seq_num": "10", "last_observed_tail": {"seq_num": "10", "timestamp": "1000"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "10", "timestamp": "1000"}}}}
+        {"op": "check", "expect": {"next_seq_num": null, "last_observed_tail": null, "is_caught_up": false}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "10", "timestamp": "1000"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "10", "last_observed_tail": {"seq_num": "10", "timestamp": "1000"}, "is_caught_up": true}}
       ]
     },
     {
@@ -53,9 +55,9 @@
       "name": "timestamp start resolves from first batch",
       "start": {"timestamp": "500"},
       "steps": [
-        {"op": "check", "expect": {"next_seq_num": null, "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}},
+        {"op": "check", "expect": {"next_seq_num": null, "last_observed_tail": null, "is_caught_up": false}},
         {"op": "receive_batch", "records": [{"seq_num": "3", "timestamp": "500"}], "tail": {"seq_num": "4", "timestamp": "500"}},
-        {"op": "pull", "expect": {"iteration": {"record": "3"}, "next_seq_num": "4", "last_observed_tail": {"seq_num": "4", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "4", "timestamp": "500"}}}}
+        {"op": "pull", "expect": {"iteration": {"record": "3"}, "next_seq_num": "4", "last_observed_tail": {"seq_num": "4", "timestamp": "500"}, "is_caught_up": true}}
       ]
     },
     {
@@ -63,8 +65,9 @@
       "name": "heartbeat advances next_seq_num past trimmed gap",
       "start": {"seq_num": "0"},
       "steps": [
-        {"op": "check", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "receive_heartbeat", "tail": {"seq_num": "10", "timestamp": "1000"}, "expect": {"next_seq_num": "10", "last_observed_tail": {"seq_num": "10", "timestamp": "1000"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "10", "timestamp": "1000"}}}}
+        {"op": "check", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "10", "timestamp": "1000"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "10", "last_observed_tail": {"seq_num": "10", "timestamp": "1000"}, "is_caught_up": true}}
       ]
     },
     {
@@ -73,9 +76,10 @@
       "start": {"seq_num": "0"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}, {"seq_num": "1", "timestamp": "101"}], "tail": null},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "receive_heartbeat", "tail": {"seq_num": "10", "timestamp": "1000"}, "expect": {"next_seq_num": "10", "last_observed_tail": {"seq_num": "10", "timestamp": "1000"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "10", "timestamp": "1000"}}}}
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": null, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": null, "is_caught_up": false}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "10", "timestamp": "1000"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "10", "last_observed_tail": {"seq_num": "10", "timestamp": "1000"}, "is_caught_up": true}}
       ]
     },
     {
@@ -84,9 +88,9 @@
       "start": {"seq_num": "0"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}, {"seq_num": "1", "timestamp": "101"}, {"seq_num": "2", "timestamp": "102"}], "tail": {"seq_num": "3", "timestamp": "102"}},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "3", "timestamp": "102"}, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "3", "timestamp": "102"}, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "2"}, "next_seq_num": "3", "last_observed_tail": {"seq_num": "3", "timestamp": "102"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "3", "timestamp": "102"}}}}
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "3", "timestamp": "102"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "3", "timestamp": "102"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "2"}, "next_seq_num": "3", "last_observed_tail": {"seq_num": "3", "timestamp": "102"}, "is_caught_up": true}}
       ]
     },
     {
@@ -95,8 +99,8 @@
       "start": {"seq_num": "0"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}, {"seq_num": "1", "timestamp": "101"}], "tail": {"seq_num": "5", "timestamp": "105"}},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": "pending"}}
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}}
       ]
     },
     {
@@ -104,10 +108,11 @@
       "name": "non-tailing batch clears is_caught_up",
       "start": {"seq_num": "0"},
       "steps": [
-        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}, "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
         {"op": "receive_batch", "records": [{"seq_num": "5", "timestamp": "501"}, {"seq_num": "6", "timestamp": "502"}], "tail": null},
-        {"op": "pull", "expect": {"iteration": {"record": "5"}, "next_seq_num": "6", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "6"}, "next_seq_num": "7", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": false, "caught_up": "pending"}}
+        {"op": "pull", "expect": {"iteration": {"record": "5"}, "next_seq_num": "6", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "6"}, "next_seq_num": "7", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": false}}
       ]
     },
     {
@@ -116,11 +121,11 @@
       "start": {"seq_num": "0"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}, {"seq_num": "1", "timestamp": "101"}], "tail": {"seq_num": "4", "timestamp": "104"}},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "4", "timestamp": "104"}, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "4", "timestamp": "104"}, "is_caught_up": false, "caught_up": "pending"}},
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "4", "timestamp": "104"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "4", "timestamp": "104"}, "is_caught_up": false}},
         {"op": "receive_batch", "records": [{"seq_num": "2", "timestamp": "102"}, {"seq_num": "3", "timestamp": "103"}], "tail": null},
-        {"op": "pull", "expect": {"iteration": {"record": "2"}, "next_seq_num": "3", "last_observed_tail": {"seq_num": "4", "timestamp": "104"}, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "3"}, "next_seq_num": "4", "last_observed_tail": {"seq_num": "4", "timestamp": "104"}, "is_caught_up": false, "caught_up": "pending"}}
+        {"op": "pull", "expect": {"iteration": {"record": "2"}, "next_seq_num": "3", "last_observed_tail": {"seq_num": "4", "timestamp": "104"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "3"}, "next_seq_num": "4", "last_observed_tail": {"seq_num": "4", "timestamp": "104"}, "is_caught_up": false}}
       ]
     },
     {
@@ -129,9 +134,10 @@
       "start": {"seq_num": "0"},
       "stop": {"wait": "5"},
       "steps": [
-        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}, "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
         {"op": "receive_heartbeat", "tail": {"seq_num": "3", "timestamp": "300"}},
-        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}}
       ]
     },
     {
@@ -141,10 +147,10 @@
       "stop": {"wait": "5"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}, {"seq_num": "1", "timestamp": "101"}], "tail": {"seq_num": "8", "timestamp": "800"}},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "8", "timestamp": "800"}, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "8", "timestamp": "800"}, "is_caught_up": false, "caught_up": "pending"}},
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "8", "timestamp": "800"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "8", "timestamp": "800"}, "is_caught_up": false}},
         {"op": "receive_heartbeat", "tail": {"seq_num": "2", "timestamp": "200"}},
-        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "8", "timestamp": "800"}, "is_caught_up": false, "caught_up": {"error": "ProtocolError"}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "8", "timestamp": "800"}, "is_caught_up": false}}
       ]
     },
     {
@@ -153,9 +159,9 @@
       "start": {"seq_num": "0"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}], "tail": {"seq_num": "5", "timestamp": "500"}},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": false, "caught_up": "pending"}},
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": false}},
         {"op": "receive_batch", "records": [{"seq_num": "1", "timestamp": "101"}], "tail": {"seq_num": "2", "timestamp": "200"}},
-        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": false, "caught_up": {"error": "ProtocolError"}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": false}}
       ]
     },
     {
@@ -164,7 +170,7 @@
       "start": {"seq_num": "10"},
       "steps": [
         {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}},
-        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "10", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "ProtocolError"}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "10", "last_observed_tail": null, "is_caught_up": false}}
       ]
     },
     {
@@ -172,12 +178,13 @@
       "name": "heartbeat tail between last_observed_tail and next_seq_num fails with ProtocolError",
       "start": {"seq_num": "0"},
       "steps": [
-        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}, "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
         {"op": "receive_batch", "records": [{"seq_num": "5", "timestamp": "501"}, {"seq_num": "6", "timestamp": "502"}], "tail": null},
-        {"op": "pull", "expect": {"iteration": {"record": "5"}, "next_seq_num": "6", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "6"}, "next_seq_num": "7", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": false, "caught_up": "pending"}},
+        {"op": "pull", "expect": {"iteration": {"record": "5"}, "next_seq_num": "6", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "6"}, "next_seq_num": "7", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": false}},
         {"op": "receive_heartbeat", "tail": {"seq_num": "6", "timestamp": "600"}},
-        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "7", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": false, "caught_up": {"error": "ProtocolError"}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "7", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": false}}
       ]
     },
     {
@@ -186,9 +193,10 @@
       "start": {"seq_num": "0"},
       "stop": {"wait": "5"},
       "steps": [
-        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}, "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
         {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "400"}},
-        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}}
       ]
     },
     {
@@ -196,9 +204,10 @@
       "name": "regressing heartbeat tail timestamp at higher seq_num fails with ProtocolError",
       "start": {"seq_num": "0"},
       "steps": [
-        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}, "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
         {"op": "receive_heartbeat", "tail": {"seq_num": "6", "timestamp": "400"}},
-        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}}
       ]
     },
     {
@@ -206,45 +215,156 @@
       "name": "tail advances when seq_num increases with equal timestamp",
       "start": {"seq_num": "0"},
       "steps": [
-        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}, "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
         {"op": "receive_batch", "records": [{"seq_num": "5", "timestamp": "500"}], "tail": {"seq_num": "6", "timestamp": "500"}},
-        {"op": "pull", "expect": {"iteration": {"record": "5"}, "next_seq_num": "6", "last_observed_tail": {"seq_num": "6", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "6", "timestamp": "500"}}}}
+        {"op": "pull", "expect": {"iteration": {"record": "5"}, "next_seq_num": "6", "last_observed_tail": {"seq_num": "6", "timestamp": "500"}, "is_caught_up": true}}
       ]
     },
     {
       "rule": "R7c",
       "name": "disconnect and retry preserve is_caught_up",
       "start": {"seq_num": "0"},
+      "stop": {"wait": "5"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}], "tail": {"seq_num": "1", "timestamp": "100"}},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "1", "timestamp": "100"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "1", "timestamp": "100"}}}},
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "1", "timestamp": "100"}, "is_caught_up": true}},
         {"op": "disconnect"},
-        {"op": "next_request", "expect": {"next_seq_num": "1", "last_observed_tail": {"seq_num": "1", "timestamp": "100"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "1", "timestamp": "100"}}}},
-        {"op": "receive_batch", "records": [{"seq_num": "1", "timestamp": "101"}], "tail": {"seq_num": "2", "timestamp": "101"}},
-        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "2", "timestamp": "101"}}}}
+        {"op": "next_request", "expect_request": {"seq_num": "1", "clamp": null}},
+        {"op": "receive_clean_end"},
+        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "1", "last_observed_tail": {"seq_num": "1", "timestamp": "100"}, "is_caught_up": true}}
       ]
     },
     {
-      "rule": "R8c",
-      "name": "pending caught_up remains pending across disconnect and resolves after retry",
+      "rule": "R8",
+      "name": "until_caught_up on empty stream settles on immediate heartbeat and leaves session open",
       "start": {"seq_num": "0"},
       "steps": [
-        {"op": "check", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "0", "timestamp": "0"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "0", "last_observed_tail": {"seq_num": "0", "timestamp": "0"}, "is_caught_up": true}},
+        {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}], "tail": {"seq_num": "1", "timestamp": "100"}},
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "1", "timestamp": "100"}, "is_caught_up": true}}
+      ]
+    },
+    {
+      "rule": "R8",
+      "name": "until_caught_up drains non-tailing batch then stops on immediate heartbeat before live tailing",
+      "start": {"seq_num": "0"},
+      "steps": [
+        {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}, {"seq_num": "1", "timestamp": "101"}], "tail": null},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "2", "timestamp": "101"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": null, "is_caught_up": false}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": null, "is_caught_up": false}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true}},
+        {"op": "receive_batch", "records": [{"seq_num": "2", "timestamp": "102"}], "tail": {"seq_num": "3", "timestamp": "102"}},
+        {"op": "pull", "expect": {"iteration": {"record": "2"}, "next_seq_num": "3", "last_observed_tail": {"seq_num": "3", "timestamp": "102"}, "is_caught_up": true}}
+      ]
+    },
+    {
+      "rule": "R8",
+      "name": "until_caught_up stops after final record of tailing batch without pulling further",
+      "start": {"seq_num": "0"},
+      "steps": [
+        {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}, {"seq_num": "1", "timestamp": "101"}], "tail": {"seq_num": "2", "timestamp": "101"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": false}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true}},
+        {"op": "receive_batch", "records": [{"seq_num": "2", "timestamp": "102"}], "tail": {"seq_num": "3", "timestamp": "102"}},
+        {"op": "pull", "expect": {"iteration": {"record": "2"}, "next_seq_num": "3", "last_observed_tail": {"seq_num": "3", "timestamp": "102"}, "is_caught_up": true}}
+      ]
+    },
+    {
+      "rule": "R8",
+      "name": "until_caught_up retries across disconnect and ends cleanly once caught up",
+      "start": {"seq_num": "0"},
+      "steps": [
+        {"op": "check", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}},
         {"op": "disconnect"},
-        {"op": "next_request", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "receive_heartbeat", "tail": {"seq_num": "3", "timestamp": "300"}, "expect": {"next_seq_num": "3", "last_observed_tail": {"seq_num": "3", "timestamp": "300"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "3", "timestamp": "300"}}}}
+        {"op": "next_request", "until_caught_up": true, "expect_request": {"seq_num": "0", "clamp": null}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "3", "timestamp": "300"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "3", "last_observed_tail": {"seq_num": "3", "timestamp": "300"}, "is_caught_up": true}}
       ]
     },
     {
       "rule": "R8a",
-      "name": "caught_up becomes pending again after non-tailing batch and fails on later error",
+      "name": "until_caught_up ends immediately without I/O when already caught up, even if aborted",
       "start": {"seq_num": "0"},
       "steps": [
-        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}, "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
+        {"op": "abort", "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
+        {"op": "pull", "expect": {"iteration": {"error": "AbortedError"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}}
+      ]
+    },
+    {
+      "rule": "R8a",
+      "name": "until_caught_up ends immediately when already caught up even after caller close",
+      "start": {"seq_num": "0"},
+      "steps": [
+        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
+        {"op": "close", "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
+        {"op": "pull", "expect": {"iteration": {"error": "SessionClosedError"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}}
+      ]
+    },
+    {
+      "rule": "R8b",
+      "name": "early exit from until_caught_up preserves buffered records and re-entering after non-tailing batch catches up",
+      "start": {"seq_num": "0"},
+      "steps": [
+        {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}, {"seq_num": "1", "timestamp": "101"}], "tail": {"seq_num": "2", "timestamp": "101"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true}},
+        {"op": "receive_batch", "records": [{"seq_num": "2", "timestamp": "102"}, {"seq_num": "3", "timestamp": "103"}], "tail": null},
+        {"op": "pull", "expect": {"iteration": {"record": "2"}, "next_seq_num": "3", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": false}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "4", "timestamp": "103"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": {"record": "3"}, "next_seq_num": "4", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": false}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "4", "last_observed_tail": {"seq_num": "4", "timestamp": "103"}, "is_caught_up": true}}
+      ]
+    },
+    {
+      "rule": "R8c",
+      "name": "until_caught_up ends cleanly with is_caught_up false when count stop completes before tail",
+      "start": {"seq_num": "0"},
+      "stop": {"count": "1"},
+      "steps": [
+        {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}], "tail": {"seq_num": "5", "timestamp": "105"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}}
+      ]
+    },
+    {
+      "rule": "R8c",
+      "name": "until_caught_up surfaces terminal server error after non-tailing batch",
+      "start": {"seq_num": "0"},
+      "steps": [
+        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
         {"op": "receive_batch", "records": [{"seq_num": "5", "timestamp": "501"}], "tail": null},
-        {"op": "pull", "expect": {"iteration": {"record": "5"}, "next_seq_num": "6", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": false, "caught_up": "pending"}},
+        {"op": "pull", "expect": {"iteration": {"record": "5"}, "next_seq_num": "6", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": false}},
         {"op": "receive_error", "status": 404, "code": "stream_not_found", "message": "not found"},
-        {"op": "pull", "expect": {"iteration": {"error": "ServerError"}, "next_seq_num": "6", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": false, "caught_up": {"error": "ServerError"}}}
+        {"op": "pull_until_caught_up", "expect": {"iteration": {"error": "ServerError"}, "next_seq_num": "6", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": false}}
+      ]
+    },
+    {
+      "rule": "R8c",
+      "name": "until_caught_up surfaces AbortedError when aborted while not caught up",
+      "start": {"seq_num": "0"},
+      "steps": [
+        {"op": "abort", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": {"error": "AbortedError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}}
+      ]
+    },
+    {
+      "rule": "R8c",
+      "name": "until_caught_up surfaces SessionClosedError when closed by caller while not caught up",
+      "start": {"seq_num": "0"},
+      "steps": [
+        {"op": "close", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": {"error": "SessionClosedError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}}
       ]
     },
     {
@@ -254,10 +374,10 @@
       "stop": {"wait": "5"},
       "steps": [
         {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}, "reconnect_advised": true},
-        {"op": "next_request", "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}, "expect_request": {"seq_num": "5", "clamp": null}},
-        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
+        {"op": "next_request", "expect_request": {"seq_num": "5", "clamp": null}},
         {"op": "receive_clean_end"},
-        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}}
+        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}}
       ]
     },
     {
@@ -266,11 +386,11 @@
       "start": {"seq_num": "0"},
       "steps": [
         {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}, "reconnect_advised": true},
-        {"op": "next_request", "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}, "expect_request": {"seq_num": "5", "clamp": null}},
+        {"op": "next_request", "expect_request": {"seq_num": "5", "clamp": null}},
         {"op": "receive_batch", "records": [{"seq_num": "5", "timestamp": "501"}], "tail": {"seq_num": "6", "timestamp": "501"}, "reconnect_advised": true},
-        {"op": "pull", "expect": {"iteration": {"record": "5"}, "next_seq_num": "6", "last_observed_tail": {"seq_num": "6", "timestamp": "501"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "6", "timestamp": "501"}}}},
+        {"op": "pull", "expect": {"iteration": {"record": "5"}, "next_seq_num": "6", "last_observed_tail": {"seq_num": "6", "timestamp": "501"}, "is_caught_up": true}},
         {"op": "receive_batch", "records": [{"seq_num": "6", "timestamp": "502"}], "tail": {"seq_num": "7", "timestamp": "502"}},
-        {"op": "pull", "expect": {"iteration": {"record": "6"}, "next_seq_num": "7", "last_observed_tail": {"seq_num": "7", "timestamp": "502"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "7", "timestamp": "502"}}}}
+        {"op": "pull", "expect": {"iteration": {"record": "6"}, "next_seq_num": "7", "last_observed_tail": {"seq_num": "7", "timestamp": "502"}, "is_caught_up": true}}
       ]
     },
     {
@@ -280,12 +400,11 @@
       "stop": {"wait": "5"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}, {"seq_num": "1", "timestamp": "101"}], "tail": {"seq_num": "2", "timestamp": "101"}, "reconnect_advised": true},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "2", "timestamp": "101"}}}},
-        {"op": "next_request", "expect": {"next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "2", "timestamp": "101"}}}, "expect_request": {"seq_num": "2", "clamp": null}},
-        {"op": "receive_heartbeat", "tail": {"seq_num": "2", "timestamp": "101"}},
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true}},
+        {"op": "next_request", "expect_request": {"seq_num": "2", "clamp": null}},
         {"op": "receive_clean_end"},
-        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "2", "timestamp": "101"}}}}
+        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true}}
       ]
     },
     {
@@ -294,7 +413,7 @@
       "start": {"seq_num": "10"},
       "steps": [
         {"op": "receive_error", "status": 416, "tail": {"seq_num": "5", "timestamp": "500"}},
-        {"op": "pull", "expect": {"iteration": {"error": "ReadUnwrittenError"}, "next_seq_num": "10", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "ReadUnwrittenError"}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ReadUnwrittenError"}, "next_seq_num": "10", "last_observed_tail": null, "is_caught_up": false}}
       ]
     },
     {
@@ -302,25 +421,28 @@
       "name": "resumed 416 ReadUnwrittenError preserves caught-up state and ignores 416 tail",
       "start": {"seq_num": "0"},
       "steps": [
-        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}, "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
         {"op": "disconnect"},
-        {"op": "next_request", "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}},
+        {"op": "next_request"},
         {"op": "receive_error", "status": 416, "tail": {"seq_num": "1", "timestamp": "100"}},
-        {"op": "pull", "expect": {"iteration": {"error": "ReadUnwrittenError"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ReadUnwrittenError"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}}
       ]
     },
     {
       "rule": "R9a",
-      "name": "caught-up clean stop preserves is_caught_up and caught_up across later close and abort",
+      "name": "caught-up clean stop preserves is_caught_up across later abort and close",
       "start": {"seq_num": "0"},
       "stop": {"wait": "5"},
       "steps": [
-        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}, "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
         {"op": "receive_clean_end"},
-        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}},
-        {"op": "close", "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}},
-        {"op": "abort", "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}},
-        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}}
+        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
+        {"op": "abort", "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
+        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
+        {"op": "close", "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
+        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}}
       ]
     },
     {
@@ -329,9 +451,9 @@
       "start": {"seq_num": "5"},
       "stop": {"wait": "0"},
       "steps": [
-        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}, "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}},
         {"op": "receive_clean_end"},
-        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}}
+        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}}
       ]
     },
     {
@@ -340,9 +462,9 @@
       "start": {"seq_num": "5"},
       "stop": {"count": "10"},
       "steps": [
-        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}, "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}},
         {"op": "receive_clean_end"},
-        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}}
+        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}}
       ]
     },
     {
@@ -352,37 +474,37 @@
       "stop": {"wait": "5"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}, {"seq_num": "1", "timestamp": "101"}], "tail": {"seq_num": "5", "timestamp": "105"}},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": "pending"}},
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}},
         {"op": "receive_batch", "records": [{"seq_num": "2", "timestamp": "102"}, {"seq_num": "3", "timestamp": "103"}, {"seq_num": "4", "timestamp": "104"}], "tail": null},
-        {"op": "pull", "expect": {"iteration": {"record": "2"}, "next_seq_num": "3", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "3"}, "next_seq_num": "4", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "4"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": "pending"}},
+        {"op": "pull", "expect": {"iteration": {"record": "2"}, "next_seq_num": "3", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "3"}, "next_seq_num": "4", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "4"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}},
         {"op": "receive_clean_end"},
-        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": {"error": "SessionClosedError"}}}
+        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}}
       ]
     },
     {
       "rule": "R9a",
-      "name": "non-caught-up clean stop fails caught_up with SessionClosedError",
+      "name": "non-caught-up clean stop preserves is_caught_up false",
       "start": {"seq_num": "0"},
       "stop": {"until": "1000"},
       "steps": [
         {"op": "receive_clean_end"},
-        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "SessionClosedError"}}}
+        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}}
       ]
     },
     {
       "rule": "R9a",
-      "name": "count exhaustion on tailing batch resolves caught_up before closing cleanly",
+      "name": "count exhaustion on tailing batch updates is_caught_up before closing cleanly",
       "start": {"seq_num": "0"},
       "stop": {"count": "2"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}, {"seq_num": "1", "timestamp": "101"}], "tail": {"seq_num": "2", "timestamp": "101"}},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "2", "timestamp": "101"}}}},
-        {"op": "abort", "expect": {"next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "2", "timestamp": "101"}}}},
-        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "2", "timestamp": "101"}}}}
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true}},
+        {"op": "abort", "expect": {"next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true}},
+        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true}}
       ]
     },
     {
@@ -392,10 +514,10 @@
       "stop": {"count": "2"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}, {"seq_num": "1", "timestamp": "101"}], "tail": {"seq_num": "5", "timestamp": "105"}},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": {"error": "SessionClosedError"}}},
-        {"op": "abort", "expect": {"next_seq_num": "2", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": {"error": "SessionClosedError"}}},
-        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "2", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": {"error": "SessionClosedError"}}}
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}},
+        {"op": "abort", "expect": {"next_seq_num": "2", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "2", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}}
       ]
     },
     {
@@ -405,9 +527,9 @@
       "stop": {"bytes": "40"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100", "body_len": 12}, {"seq_num": "1", "timestamp": "101", "body_len": 12}], "tail": {"seq_num": "5", "timestamp": "105"}},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": {"error": "SessionClosedError"}}},
-        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "2", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": {"error": "SessionClosedError"}}}
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "2", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}}
       ]
     },
     {
@@ -417,10 +539,10 @@
       "stop": {"count": "1"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}, {"seq_num": "1", "timestamp": "101"}], "tail": {"seq_num": "2", "timestamp": "101"}},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "2", "timestamp": "101"}}}},
-        {"op": "abort", "expect": {"next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "2", "timestamp": "101"}}}},
-        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "2", "timestamp": "101"}}}}
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true}},
+        {"op": "abort", "expect": {"next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true}},
+        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true}}
       ]
     },
     {
@@ -430,9 +552,9 @@
       "stop": {"count": "2"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}, {"seq_num": "1", "timestamp": "101"}], "tail": {"seq_num": "2", "timestamp": "101"}, "reconnect_advised": true},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "2", "timestamp": "101"}}}},
-        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "2", "timestamp": "101"}}}}
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true}},
+        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true}}
       ]
     },
     {
@@ -442,9 +564,9 @@
       "stop": {"count": "2"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}, {"seq_num": "1", "timestamp": "101"}], "tail": null},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "SessionClosedError"}}},
-        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "2", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "SessionClosedError"}}}
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": null, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": null, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "2", "last_observed_tail": null, "is_caught_up": false}}
       ]
     },
     {
@@ -454,95 +576,98 @@
       "stop": {"bytes": "30"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100", "body_len": 12}], "tail": {"seq_num": "5", "timestamp": "105"}},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": "pending"}},
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}},
         {"op": "receive_clean_end"},
-        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": {"error": "SessionClosedError"}}}
+        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}}
       ]
     },
     {
       "rule": "R9b",
-      "name": "caller close while parked fails caught_up and iteration with SessionClosedError",
+      "name": "caller close while parked fails iteration with SessionClosedError",
       "start": {"seq_num": "0"},
       "steps": [
-        {"op": "check", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "close", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "SessionClosedError"}}},
-        {"op": "abort", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "SessionClosedError"}}},
-        {"op": "pull", "expect": {"iteration": {"error": "SessionClosedError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "SessionClosedError"}}}
+        {"op": "check", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}},
+        {"op": "close", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}},
+        {"op": "abort", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"error": "SessionClosedError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}}
       ]
     },
     {
       "rule": "R9b",
-      "name": "caller close mid-batch discards undelivered record and fails caught_up with SessionClosedError",
+      "name": "caller close mid-batch discards undelivered record and fails iteration with SessionClosedError",
       "start": {"seq_num": "0"},
       "stop": {"count": "2"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}, {"seq_num": "1", "timestamp": "101"}], "tail": {"seq_num": "5", "timestamp": "105"}},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "close", "expect": {"next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": {"error": "SessionClosedError"}}},
-        {"op": "pull", "expect": {"iteration": {"error": "SessionClosedError"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": {"error": "SessionClosedError"}}}
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}},
+        {"op": "close", "expect": {"next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"error": "SessionClosedError"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}}
       ]
     },
     {
       "rule": "R9b",
-      "name": "caller close while caught up preserves is_caught_up and caught_up",
+      "name": "caller close while caught up preserves is_caught_up",
       "start": {"seq_num": "0"},
       "steps": [
-        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}, "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}},
-        {"op": "close", "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}},
-        {"op": "pull", "expect": {"iteration": {"error": "SessionClosedError"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}}
+        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
+        {"op": "close", "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
+        {"op": "pull", "expect": {"iteration": {"error": "SessionClosedError"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}}
       ]
     },
     {
       "rule": "R9c",
-      "name": "terminal server error while caught up preserves is_caught_up and caught_up",
+      "name": "terminal server error while caught up preserves is_caught_up",
       "start": {"seq_num": "0"},
       "steps": [
-        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}, "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
         {"op": "receive_error", "status": 404, "code": "stream_not_found", "message": "not found"},
-        {"op": "pull", "expect": {"iteration": {"error": "ServerError"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ServerError"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}}
       ]
     },
     {
       "rule": "R9c",
-      "name": "terminal server error while not caught up fails caught_up and ignores later abort",
+      "name": "terminal server error while not caught up ignores later abort",
       "start": {"seq_num": "0"},
       "steps": [
         {"op": "receive_error", "status": 404, "code": "stream_not_found", "message": "not found"},
-        {"op": "pull", "expect": {"iteration": {"error": "ServerError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "ServerError"}}},
-        {"op": "abort", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "ServerError"}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ServerError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}},
+        {"op": "abort", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}}
       ]
     },
     {
       "rule": "R9d",
-      "name": "abort while parked fails caught_up and iteration with AbortedError",
+      "name": "abort while parked fails iteration with AbortedError",
       "start": {"seq_num": "0"},
       "steps": [
-        {"op": "check", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "abort", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "AbortedError"}}},
-        {"op": "pull", "expect": {"iteration": {"error": "AbortedError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "AbortedError"}}},
-        {"op": "close", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "AbortedError"}}}
+        {"op": "check", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}},
+        {"op": "abort", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"error": "AbortedError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}},
+        {"op": "close", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}}
       ]
     },
     {
       "rule": "R9d",
-      "name": "abort mid-batch discards undelivered record and fails caught_up with AbortedError",
+      "name": "abort mid-batch discards undelivered record and fails iteration with AbortedError",
       "start": {"seq_num": "0"},
       "stop": {"count": "2"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}, {"seq_num": "1", "timestamp": "101"}], "tail": {"seq_num": "5", "timestamp": "105"}},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "abort", "expect": {"next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": {"error": "AbortedError"}}},
-        {"op": "pull", "expect": {"iteration": {"error": "AbortedError"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": {"error": "AbortedError"}}}
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}},
+        {"op": "abort", "expect": {"next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"error": "AbortedError"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}}
       ]
     },
     {
       "rule": "R9d",
-      "name": "abort while caught up preserves is_caught_up and caught_up",
+      "name": "abort while caught up preserves is_caught_up",
       "start": {"seq_num": "0"},
       "steps": [
-        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}, "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}},
-        {"op": "abort", "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}},
-        {"op": "pull", "expect": {"iteration": {"error": "AbortedError"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}}
+        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
+        {"op": "abort", "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
+        {"op": "pull", "expect": {"iteration": {"error": "AbortedError"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}}
       ]
     },
     {
@@ -551,7 +676,7 @@
       "start": {"seq_num": "0"},
       "steps": [
         {"op": "receive_batch", "records": [], "tail": null},
-        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "ProtocolError"}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}}
       ]
     },
     {
@@ -560,7 +685,7 @@
       "start": {"seq_num": "0"},
       "steps": [
         {"op": "receive_batch", "records": [], "tail": null, "reconnect_advised": true},
-        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "ProtocolError"}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}}
       ]
     },
     {
@@ -568,9 +693,10 @@
       "name": "invalid batch while caught up fails iteration with ProtocolError while preserving caught-up state",
       "start": {"seq_num": "0"},
       "steps": [
-        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}, "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
         {"op": "receive_batch", "records": [{"seq_num": "4", "timestamp": "400"}], "tail": {"seq_num": "9", "timestamp": "900"}},
-        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}}
       ]
     },
     {
@@ -579,7 +705,7 @@
       "start": {"seq_num": "0"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}, {"seq_num": "0", "timestamp": "101"}], "tail": {"seq_num": "5", "timestamp": "105"}},
-        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "ProtocolError"}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}}
       ]
     },
     {
@@ -588,7 +714,7 @@
       "start": {"seq_num": "10"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "5", "timestamp": "500"}], "tail": {"seq_num": "6", "timestamp": "600"}},
-        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "10", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "ProtocolError"}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "10", "last_observed_tail": null, "is_caught_up": false}}
       ]
     },
     {
@@ -597,10 +723,10 @@
       "start": {"seq_num": "0"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}, {"seq_num": "1", "timestamp": "101"}], "tail": {"seq_num": "5", "timestamp": "105"}},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": "pending"}},
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}},
         {"op": "receive_batch", "records": [{"seq_num": "1", "timestamp": "101"}, {"seq_num": "2", "timestamp": "102"}], "tail": {"seq_num": "9", "timestamp": "109"}},
-        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false, "caught_up": {"error": "ProtocolError"}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "5", "timestamp": "105"}, "is_caught_up": false}}
       ]
     },
     {
@@ -609,7 +735,7 @@
       "start": {"seq_num": "0"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}, {"seq_num": "1", "timestamp": "101"}], "tail": {"seq_num": "1", "timestamp": "101"}},
-        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "ProtocolError"}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}}
       ]
     },
     {
@@ -618,7 +744,7 @@
       "start": {"seq_num": "0"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "200"}, {"seq_num": "1", "timestamp": "199"}], "tail": {"seq_num": "5", "timestamp": "500"}},
-        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "ProtocolError"}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}}
       ]
     },
     {
@@ -627,10 +753,10 @@
       "start": {"seq_num": "0"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "200"}, {"seq_num": "1", "timestamp": "200"}], "tail": null},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}},
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": null, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": null, "is_caught_up": false}},
         {"op": "receive_batch", "records": [{"seq_num": "2", "timestamp": "199"}], "tail": null},
-        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "2", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "ProtocolError"}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "2", "last_observed_tail": null, "is_caught_up": false}}
       ]
     },
     {
@@ -639,7 +765,7 @@
       "start": {"seq_num": "0"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "200"}], "tail": {"seq_num": "1", "timestamp": "199"}},
-        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "ProtocolError"}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}}
       ]
     },
     {
@@ -648,9 +774,9 @@
       "start": {"seq_num": "0"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "200"}], "tail": null},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}},
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": null, "is_caught_up": false}},
         {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "199"}},
-        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "1", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "ProtocolError"}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "1", "last_observed_tail": null, "is_caught_up": false}}
       ]
     },
     {
@@ -658,9 +784,10 @@
       "name": "batch with record timestamp below prior heartbeat tail timestamp fails atomically",
       "start": {"seq_num": "0"},
       "steps": [
-        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}, "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}},
         {"op": "receive_batch", "records": [{"seq_num": "5", "timestamp": "499"}], "tail": null},
-        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "5", "timestamp": "500"}}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true}}
       ]
     },
     {
@@ -669,9 +796,9 @@
       "start": {"seq_num": "0"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}], "tail": {"seq_num": "5", "timestamp": "500"}},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": false, "caught_up": "pending"}},
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": false}},
         {"op": "receive_batch", "records": [{"seq_num": "1", "timestamp": "200"}], "tail": {"seq_num": "5", "timestamp": "500"}},
-        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": false, "caught_up": "pending"}}
+        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": false}}
       ]
     },
     {
@@ -680,7 +807,7 @@
       "start": {"seq_num": "0"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "18446744073709551615", "timestamp": "100"}], "tail": null},
-        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "ProtocolError"}}}
+        {"op": "pull", "expect": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}}
       ]
     },
     {
@@ -692,8 +819,8 @@
         {
           "op": "pull",
           "expect": {
-            "if_representable": {"iteration": {"record": "9007199254740991"}, "next_seq_num": "9007199254740992", "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"},
-            "otherwise": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "9007199254740991", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "ProtocolError"}}
+            "if_representable": {"iteration": {"record": "9007199254740991"}, "next_seq_num": "9007199254740992", "last_observed_tail": null, "is_caught_up": false},
+            "otherwise": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "9007199254740991", "last_observed_tail": null, "is_caught_up": false}
           }
         }
       ]
@@ -709,8 +836,8 @@
         {
           "op": "pull",
           "expect": {
-            "if_representable": {"iteration": "clean", "next_seq_num": "9007199254740992", "last_observed_tail": {"seq_num": "9007199254740992", "timestamp": "100"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "9007199254740992", "timestamp": "100"}}},
-            "otherwise": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "ProtocolError"}}
+            "if_representable": {"iteration": "clean", "next_seq_num": "9007199254740992", "last_observed_tail": {"seq_num": "9007199254740992", "timestamp": "100"}, "is_caught_up": true},
+            "otherwise": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}
           }
         }
       ]
@@ -724,8 +851,8 @@
         {
           "op": "pull",
           "expect": {
-            "if_representable": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"},
-            "otherwise": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "caught_up": {"error": "ProtocolError"}}
+            "if_representable": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": null, "is_caught_up": false},
+            "otherwise": {"iteration": {"error": "ProtocolError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}
           }
         }
       ]
@@ -736,10 +863,13 @@
       "start": {"tail_offset": "5"},
       "steps": [
         {"op": "disconnect"},
-        {"op": "next_request", "expect": {"next_seq_num": null, "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}, "expect_request": {"tail_offset": "5", "seq_num": null, "timestamp": null, "clamp": null}},
-        {"op": "receive_heartbeat", "tail": {"seq_num": "10", "timestamp": "1000"}, "expect": {"next_seq_num": "10", "last_observed_tail": {"seq_num": "10", "timestamp": "1000"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "10", "timestamp": "1000"}}}},
+        {"op": "next_request", "until_caught_up": true, "expect_request": {"tail_offset": "5", "seq_num": null, "timestamp": null, "clamp": null}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "10", "timestamp": "1000"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "10", "last_observed_tail": {"seq_num": "10", "timestamp": "1000"}, "is_caught_up": true}},
         {"op": "disconnect"},
-        {"op": "next_request", "expect": {"next_seq_num": "10", "last_observed_tail": {"seq_num": "10", "timestamp": "1000"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "10", "timestamp": "1000"}}}, "expect_request": {"seq_num": "10", "tail_offset": null, "timestamp": null, "clamp": null}}
+        {"op": "next_request", "expect_request": {"seq_num": "10", "tail_offset": null, "timestamp": null, "clamp": null}},
+        {"op": "receive_batch", "records": [{"seq_num": "10", "timestamp": "1001"}], "tail": {"seq_num": "11", "timestamp": "1001"}},
+        {"op": "pull", "expect": {"iteration": {"record": "10"}, "next_seq_num": "11", "last_observed_tail": {"seq_num": "11", "timestamp": "1001"}, "is_caught_up": true}}
       ]
     },
     {
@@ -748,11 +878,13 @@
       "start": {"timestamp": "500", "clamp": true},
       "steps": [
         {"op": "disconnect"},
-        {"op": "next_request", "expect": {"next_seq_num": null, "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}, "expect_request": {"timestamp": "500", "clamp": true, "seq_num": null, "tail_offset": null}},
+        {"op": "next_request", "expect_request": {"timestamp": "500", "clamp": true, "seq_num": null, "tail_offset": null}},
         {"op": "receive_batch", "records": [{"seq_num": "3", "timestamp": "500"}], "tail": {"seq_num": "4", "timestamp": "500"}},
-        {"op": "pull", "expect": {"iteration": {"record": "3"}, "next_seq_num": "4", "last_observed_tail": {"seq_num": "4", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "4", "timestamp": "500"}}}},
+        {"op": "pull", "expect": {"iteration": {"record": "3"}, "next_seq_num": "4", "last_observed_tail": {"seq_num": "4", "timestamp": "500"}, "is_caught_up": true}},
         {"op": "disconnect"},
-        {"op": "next_request", "expect": {"next_seq_num": "4", "last_observed_tail": {"seq_num": "4", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "4", "timestamp": "500"}}}, "expect_request": {"seq_num": "4", "timestamp": null, "tail_offset": null, "clamp": null}}
+        {"op": "next_request", "expect_request": {"seq_num": "4", "timestamp": null, "tail_offset": null, "clamp": null}},
+        {"op": "receive_batch", "records": [{"seq_num": "4", "timestamp": "501"}], "tail": {"seq_num": "5", "timestamp": "501"}},
+        {"op": "pull", "expect": {"iteration": {"record": "4"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "501"}, "is_caught_up": true}}
       ]
     },
     {
@@ -761,11 +893,13 @@
       "start": {"seq_num": "99", "clamp": true},
       "steps": [
         {"op": "disconnect"},
-        {"op": "next_request", "expect": {"next_seq_num": null, "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}, "expect_request": {"seq_num": "99", "clamp": true, "timestamp": null, "tail_offset": null}},
+        {"op": "next_request", "expect_request": {"seq_num": "99", "clamp": true, "timestamp": null, "tail_offset": null}},
         {"op": "receive_batch", "records": [{"seq_num": "5", "timestamp": "500"}], "tail": {"seq_num": "6", "timestamp": "500"}},
-        {"op": "pull", "expect": {"iteration": {"record": "5"}, "next_seq_num": "6", "last_observed_tail": {"seq_num": "6", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "6", "timestamp": "500"}}}},
+        {"op": "pull", "expect": {"iteration": {"record": "5"}, "next_seq_num": "6", "last_observed_tail": {"seq_num": "6", "timestamp": "500"}, "is_caught_up": true}},
         {"op": "disconnect"},
-        {"op": "next_request", "expect": {"next_seq_num": "6", "last_observed_tail": {"seq_num": "6", "timestamp": "500"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "6", "timestamp": "500"}}}, "expect_request": {"seq_num": "6", "clamp": null, "timestamp": null, "tail_offset": null}}
+        {"op": "next_request", "expect_request": {"seq_num": "6", "clamp": null, "timestamp": null, "tail_offset": null}},
+        {"op": "receive_batch", "records": [{"seq_num": "6", "timestamp": "501"}], "tail": {"seq_num": "7", "timestamp": "501"}},
+        {"op": "pull", "expect": {"iteration": {"record": "6"}, "next_seq_num": "7", "last_observed_tail": {"seq_num": "7", "timestamp": "501"}, "is_caught_up": true}}
       ]
     },
     {
@@ -775,26 +909,27 @@
       "stop": {"count": "5", "bytes": "100", "until": "999"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100", "body_len": 12}, {"seq_num": "1", "timestamp": "101", "body_len": 22}], "tail": null},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}},
-        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}},
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": null, "is_caught_up": false}},
+        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": null, "is_caught_up": false}},
         {"op": "disconnect"},
-        {"op": "next_request", "expect": {"next_seq_num": "2", "last_observed_tail": null, "is_caught_up": false, "caught_up": "pending"}, "expect_request": {"seq_num": "2", "count": "3", "bytes": "50", "until": "999", "clamp": null}},
-        {"op": "receive_heartbeat", "tail": {"seq_num": "2", "timestamp": "101"}, "expect": {"next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "2", "timestamp": "101"}}}},
+        {"op": "next_request", "expect_request": {"seq_num": "2", "count": "3", "bytes": "50", "until": "999", "clamp": null}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "2", "timestamp": "101"}},
         {"op": "receive_clean_end"},
-        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "2", "timestamp": "101"}}}}
+        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true}}
       ]
     },
     {
       "rule": "T6b",
       "name": "retryable server_draining mid-session preserves caught-up state and resumes on replacement request",
       "start": {"seq_num": "0"},
+      "stop": {"wait": "5"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}], "tail": {"seq_num": "1", "timestamp": "100"}},
-        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "1", "timestamp": "100"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "1", "timestamp": "100"}}}},
+        {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "1", "timestamp": "100"}, "is_caught_up": true}},
         {"op": "receive_error", "status": 503, "code": "server_draining", "message": "draining"},
-        {"op": "next_request", "expect": {"next_seq_num": "1", "last_observed_tail": {"seq_num": "1", "timestamp": "100"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "1", "timestamp": "100"}}}, "expect_request": {"seq_num": "1", "clamp": null}},
-        {"op": "receive_batch", "records": [{"seq_num": "1", "timestamp": "101"}], "tail": {"seq_num": "2", "timestamp": "101"}},
-        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true, "caught_up": {"resolved": {"seq_num": "2", "timestamp": "101"}}}}
+        {"op": "next_request", "expect_request": {"seq_num": "1", "clamp": null}},
+        {"op": "receive_clean_end"},
+        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "1", "last_observed_tail": {"seq_num": "1", "timestamp": "100"}, "is_caught_up": true}}
       ]
     }
   ]
