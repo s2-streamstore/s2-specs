@@ -101,7 +101,7 @@ Every error surfaced to the caller exposes two predicates indicating what is saf
 
    | Error | When raised | Definite (on a call with side effects) | Retryable |
    |---|---|---|---|
-   | `ValidationError` | Input fails validation (A2, A5, C1, C2, C3, C4, C9, D4, D5, R2) | yes | no |
+   | `ValidationError` | Input fails validation (A2, A5, C1, C2, C3, C4, C9, D4, D5, F2, R2) | yes | no |
    | `ConnectError` | A connection cannot be established, or `connection_timeout` elapses (T7a) | yes | yes |
    | `ConnectionLostError` | A request or connection breaks, or a response ends prematurely (T9) | if the request was not sent (or no batch was in flight) or the server reports it unprocessed | yes |
    | `TimeoutError` | `request_timeout` elapses for a response or ack (T7b, T7c), or a read session's heartbeat timeout elapses (T7d) | no | yes |
@@ -332,7 +332,7 @@ An SDK that groups methods by resource may omit the resource name from the metho
 4. **Delete.** Ensures a resource is gone. On any attempt, deletion succeeds if the resource is already being deleted, or if the server returns that resource's own not-found code: `basin_not_found` for `delete_basin()`, `stream_not_found` for `delete_stream()`, `access_token_not_found` for `revoke_access_token()`, and `network_policy_not_found` for `delete_network_policy()`. Any other error—including `409 network_policy_in_use` or a `404` with another or missing code—fails as usual. Revoking an access token is its delete operation. Deleting a basin or stream starts asynchronous deletion; until it completes, the resource is marked as being deleted (M8).
 5. **Issue.** Issues an access token and returns it; the server reveals the secret only in this response. The SDK never retains or logs it (L3), and retries only definite errors (T2d).
 6. **List a page.** Makes a single request returning one page exactly as sent by the server: the items and `has_more` indicating whether more pages remain. Accepts `prefix`, `start_after`, and `limit`.
-7. **List all.** Lazily iterates over all matching resources, fetching the next page only when needed. Accepts `prefix` and `start_after`. Each page fetch is an independently retried unary call, and a failed page terminates iteration with that error. Because creating the iterator is lazy, closing the client (C12) before the first iteration or between pages causes the next page fetch to fail with `ClientClosedError`, while an in-flight page fetch fails with `AbortedError`. When advancing to the next page, `start_after` is set to the key of the last item on the unfiltered server page (`name` for basins and streams, `id` for access tokens, `slug` for network policies), even if all items on that page were filtered out by M8. If the server returns an empty page with `has_more` set, iteration ends rather than looping.
+7. **List all.** Lazily iterates over all matching resources, fetching the next page only when needed. Accepts `prefix` and `start_after`. Each page fetch is an independently retried unary call, and a failed page terminates iteration with that error. Because creating the iterator is lazy, closing the client (C12) before the first iteration or between pages causes the next page fetch to fail with `ClientClosedError`, while an in-flight page fetch fails with `AbortedError`. When advancing to the next page, `start_after` is set to the key of the last item on the unfiltered server page (`name` for basins and streams, `id` for access tokens, `slug` for network policies), even if all items on that page were filtered out by M8. If the server returns an empty page with `has_more` set, iteration ends rather than looping. If the `start_after` sent for that page was non-empty and a non-empty page's last key is not strictly greater than it in UTF-8 byte (Unicode code-point) order, iteration fails with `ProtocolError` before yielding any of that page's items.
 8. **Resources being deleted.** Pages from M6 include basins and streams that are currently being deleted, each marked accordingly. Iteration under M7 excludes them unless `include_deleted` is set.
 
 ## F. Forward compatibility
@@ -340,7 +340,7 @@ An SDK that groups methods by resource may omit the resource name from the metho
 A released SDK continues working against newer server versions.
 
 1. **Parsing.** A response never fails to parse because it contains an unknown field or an unknown enum or union value.
-2. **Open enums and tagged unions.** Every enum and externally tagged union (`oneOf`, such as `Metric`, `RetentionPolicy`, `PrivateNet`, and `ResourceSet`) returned by the server is open: an unrecognized value or variant is exposed by its wire name or tag in the language's idiom (such as an `Unknown` variant/type, an open string type, or a dedicated unknown-tag field on a Go struct). A closed type that can merely hold an unlisted value at runtime—such as a TypeScript string or object union without an unknown branch, or a Go struct that silently unmarshals an unknown tag as all-`nil`—does not satisfy this rule. Ensure's result is the sole exception; M2 defines how unknown values are interpreted.
+2. **Open enums and tagged unions.** Every enum and externally tagged union (`oneOf`, such as `Metric`, `RetentionPolicy`, `PrivateNet`, and `ResourceSet`) returned by the server is open: an unrecognized value or variant is exposed by its wire name or tag in the language's idiom (such as an `Unknown` variant/type, an open string type, or a dedicated unknown-tag field on a Go struct). A closed type that can merely hold an unlisted value at runtime—such as a TypeScript string or object union without an unknown branch, or a Go struct that silently unmarshals an unknown tag as all-`nil`—does not satisfy this rule. Ensure's result is the sole exception; M2 defines how unknown values are interpreted. An input holding an unrecognized tagged-union variant fails with `ValidationError` when snapshotted (C10), before any request is sent; an unrecognized open string-enum value is sent by its wire name.
 3. **Closed enums.** Every enum sent only by the SDK is closed.
 4. **Error codes.** Unrecognized server error codes follow E4c.
 
@@ -416,6 +416,7 @@ Several SDK rules rely on specific server behavior. Each row below states only t
 | Deleting a non-existent basin or stream returns `404` with code `basin_not_found` or `stream_not_found`. | M4 | [`error-codes.json`](../s2/v1/error-codes.json) |
 | Revoking a non-existent access token returns `404` with code `access_token_not_found`. | M4 | [`openapi.json`](../s2/v1/openapi.json), [`error-codes.json`](../s2/v1/error-codes.json) |
 | Deleting a non-existent network policy returns `404` with code `network_policy_not_found`. | M4 | [`error-codes.json`](../s2/v1/error-codes.json) |
+| List endpoints return items in ascending UTF-8 byte (Unicode code-point) order of their key, each strictly greater than `start_after`. | M7 | [`openapi.json`](../s2/v1/openapi.json) |
 
 ## Languages
 
