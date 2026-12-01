@@ -512,7 +512,7 @@ In Go, `net/http`'s `Response.Body.Read` cannot be canceled independently withou
 | Go | Struct pointer `*XError`, matched with `errors.As` | Interface `S2Error`, implemented by every error | Type that `errors.As` also matches as `*ServerError` | None (kept out of the `Unwrap` chain) | The context error, in the `Unwrap` chain so `errors.Is(err, context.Canceled)` holds |
 | Rust | Variant `X` of the operation's error enum | `S2Error`, which every operation's error enum converts into | Variant of the operation's error enum carrying `ServerError` | `source()` | None |
 
-In Rust, the E4 predicates are exposed on `S2Error` and the operation error enums, and `root_cause()` (E5c) is exposed on `S2Error` and the wrapper-bearing operation error enums (`AppendError`, `AppendSessionError`); standalone single-kind errors (such as `ValidationError` and `ClientClosedError`) convert into them rather than repeating constant predicates.
+In Rust, the E4 predicates are exposed on `S2Error` and the operation error enums, and `root_cause()` (E5c) is exposed on `S2Error` and the wrapper-bearing operation error enum (`AppendError`); standalone single-kind errors (such as `ValidationError` and `ClientClosedError`) convert into them rather than repeating constant predicates.
 
 ### TypeScript stream adapters
 
