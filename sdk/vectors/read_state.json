@@ -936,7 +936,7 @@
       "rule": "R7d",
       "name": "is_open stays true across delivery and until_caught_up and becomes false on count exhaustion",
       "start": {"seq_num": "0"},
-      "stop": {"count": "2"},
+      "stop": {"count": "2", "wait": "5"},
       "steps": [
         {"op": "check", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "is_open": true}},
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}], "tail": {"seq_num": "1", "timestamp": "100"}},
