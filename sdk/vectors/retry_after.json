@@ -2,7 +2,7 @@
   "cases": [
     {"rule": "T3", "name": "zero", "value": "0", "expect_ms": 0},
     {"rule": "T3", "name": "typical delay", "value": "1500", "expect_ms": 1500},
-    {"rule": "T3", "name": "leading zeros parsed as decimal", "value": "00500", "expect_ms": 500},
+    {"rule": "T3", "name": "leading zeros parsed as decimal without length-shortcut saturation", "value": "00000000000000000000000500", "expect_ms": 500},
     {"rule": "T3", "name": "surrounding HTTP whitespace trimmed", "value": " \t250\t ", "expect_ms": 250},
     {"rule": "T3", "name": "exact 60 s cap", "value": "60000", "expect_ms": 60000},
     {"rule": "T3", "name": "just above 60 s cap", "value": "60001", "expect_ms": 60000},
@@ -12,6 +12,7 @@
     {"rule": "T3", "name": "IEEE-754 double overflow saturates at 60 s", "value": "1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "expect_ms": 60000},
     {"rule": "T3", "name": "empty", "value": "", "expect_ms": null},
     {"rule": "T3", "name": "whitespace only", "value": " \t ", "expect_ms": null},
+    {"rule": "T3", "name": "non-ASCII whitespace", "value": "\u00a0250", "expect_ms": null},
     {"rule": "T3", "name": "leading plus sign", "value": "+100", "expect_ms": null},
     {"rule": "T3", "name": "negative", "value": "-1", "expect_ms": null},
     {"rule": "T3", "name": "underscore separator", "value": "1_000", "expect_ms": null},
