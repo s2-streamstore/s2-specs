@@ -39,7 +39,7 @@
           {
             "name": "start_after",
             "in": "query",
-            "description": "Filter to access tokens whose IDs lexicographically start after this string.\nIt must not contain NUL bytes.",
+            "description": "Filter to access tokens whose IDs lexicographically start after this string (in UTF-8 byte order).\nIt must not contain NUL bytes.",
             "required": false,
             "schema": {
               "type": "string",
@@ -320,7 +320,7 @@
           {
             "name": "start_after",
             "in": "query",
-            "description": "Filter to basins whose names lexicographically start after this string.",
+            "description": "Filter to basins whose names lexicographically start after this string (in UTF-8 byte order).",
             "required": false,
             "schema": {
               "type": "string",
@@ -1556,7 +1556,7 @@
           {
             "name": "start_after",
             "in": "query",
-            "description": "Filter to policies whose slugs lexicographically start after this string.",
+            "description": "Filter to policies whose slugs lexicographically start after this string (in UTF-8 byte order).",
             "required": false,
             "schema": {
               "type": "string",
@@ -1947,7 +1947,7 @@
           {
             "name": "start_after",
             "in": "query",
-            "description": "Filter to streams whose names lexicographically start after this string.\nIt must not contain NUL bytes.",
+            "description": "Filter to streams whose names lexicographically start after this string (in UTF-8 byte order).\nIt must not contain NUL bytes.",
             "required": false,
             "schema": {
               "type": "string",
@@ -3756,7 +3756,7 @@
             "items": {
               "$ref": "#/components/schemas/AccessTokenInfo"
             },
-            "description": "Matching access tokens.",
+            "description": "Matching access tokens, ordered by ID in ascending UTF-8 byte order.",
             "maxItems": 1000
           },
           "has_more": {
@@ -3777,7 +3777,7 @@
             "items": {
               "$ref": "#/components/schemas/BasinInfo"
             },
-            "description": "Matching basins.",
+            "description": "Matching basins, ordered by name in ascending UTF-8 byte order.",
             "maxItems": 1000
           },
           "has_more": {
@@ -3802,7 +3802,7 @@
             "items": {
               "$ref": "#/components/schemas/NetworkPolicyInfo"
             },
-            "description": "Matching network policies.",
+            "description": "Matching network policies, ordered by slug in ascending UTF-8 byte order.",
             "maxItems": 1000
           }
         }
@@ -3823,7 +3823,7 @@
             "items": {
               "$ref": "#/components/schemas/StreamInfo"
             },
-            "description": "Matching streams.",
+            "description": "Matching streams, ordered by name in ascending UTF-8 byte order.",
             "maxItems": 1000
           }
         }
