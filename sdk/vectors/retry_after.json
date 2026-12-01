@@ -3,7 +3,7 @@
     {"rule": "T3", "name": "absent", "values": [], "expect": null},
     {"rule": "T3", "name": "zero", "values": ["0"], "expect": 0},
     {"rule": "T3", "name": "typical delay", "values": ["1500"], "expect": 1500},
-    {"rule": "T3", "name": "leading zeros (decimal, no digit-count shortcut)", "values": ["00000000000000000000000500"], "expect": 500},
+    {"rule": "T3", "name": "26-digit leading-zero value (500, not saturated by digit count)", "values": ["00000000000000000000000500"], "expect": 500},
     {"rule": "T3", "name": "surrounding spaces and tabs", "values": [" \t250\t "], "expect": 250},
     {"rule": "T3", "name": "exact 60 s cap", "values": ["60000"], "expect": 60000},
     {"rule": "T3", "name": "just above 60 s cap", "values": ["60001"], "expect": 60000},
