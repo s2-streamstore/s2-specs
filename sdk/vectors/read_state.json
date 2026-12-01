@@ -931,6 +931,65 @@
         {"op": "receive_clean_end"},
         {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "1", "last_observed_tail": {"seq_num": "1", "timestamp": "100"}, "is_caught_up": true}}
       ]
+    },
+    {
+      "rule": "R7d",
+      "name": "is_open stays true across delivery and until_caught_up and becomes false on count exhaustion",
+      "start": {"seq_num": "0"},
+      "stop": {"count": "2", "wait": "5"},
+      "steps": [
+        {"op": "check", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "is_open": true}},
+        {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100"}], "tail": {"seq_num": "1", "timestamp": "100"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": {"seq_num": "1", "timestamp": "100"}, "is_caught_up": true, "is_open": true}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "1", "last_observed_tail": {"seq_num": "1", "timestamp": "100"}, "is_caught_up": true, "is_open": true}},
+        {"op": "receive_batch", "records": [{"seq_num": "1", "timestamp": "101"}], "tail": {"seq_num": "2", "timestamp": "101"}},
+        {"op": "pull", "expect": {"iteration": {"record": "1"}, "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true, "is_open": false}},
+        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "2", "last_observed_tail": {"seq_num": "2", "timestamp": "101"}, "is_caught_up": true, "is_open": false}}
+      ]
+    },
+    {
+      "rule": "R7d",
+      "name": "is_open becomes false on clean stop end",
+      "start": {"seq_num": "0"},
+      "stop": {"wait": "5"},
+      "steps": [
+        {"op": "check", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "is_open": true}},
+        {"op": "receive_heartbeat", "tail": {"seq_num": "0", "timestamp": "100"}},
+        {"op": "receive_clean_end"},
+        {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "0", "last_observed_tail": {"seq_num": "0", "timestamp": "100"}, "is_caught_up": true, "is_open": false}}
+      ]
+    },
+    {
+      "rule": "R7d",
+      "name": "is_open becomes false on terminal error",
+      "start": {"seq_num": "0"},
+      "steps": [
+        {"op": "check", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "is_open": true}},
+        {"op": "receive_error", "status": 401, "code": "authn", "message": "denied"},
+        {"op": "pull", "expect": {"iteration": {"error": "ServerError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "is_open": false}}
+      ]
+    },
+    {
+      "rule": "R7d",
+      "name": "is_open becomes false immediately on parked abort while retaining is_caught_up",
+      "start": {"seq_num": "0"},
+      "steps": [
+        {"op": "receive_heartbeat", "tail": {"seq_num": "5", "timestamp": "500"}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "is_open": true}},
+        {"op": "abort", "expect": {"next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "is_open": false}},
+        {"op": "pull_until_caught_up", "expect": {"iteration": "clean", "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "is_open": false}},
+        {"op": "pull", "expect": {"iteration": {"error": "AbortedError"}, "next_seq_num": "5", "last_observed_tail": {"seq_num": "5", "timestamp": "500"}, "is_caught_up": true, "is_open": false}}
+      ]
+    },
+    {
+      "rule": "R7d",
+      "name": "is_open becomes false immediately on caller close",
+      "start": {"seq_num": "0"},
+      "steps": [
+        {"op": "check", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "is_open": true}},
+        {"op": "close", "expect": {"next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "is_open": false}},
+        {"op": "pull", "expect": {"iteration": {"error": "SessionClosedError"}, "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false, "is_open": false}}
+      ]
     }
   ]
 }
