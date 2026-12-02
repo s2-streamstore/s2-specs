@@ -488,7 +488,7 @@
       "rule": "R9a",
       "name": "non-caught-up clean stop preserves is_caught_up false",
       "start": {"seq_num": "0"},
-      "stop": {"until_timestamp": "1000"},
+      "stop": {"until": "1000"},
       "steps": [
         {"op": "receive_clean_end"},
         {"op": "pull", "expect": {"iteration": "clean", "next_seq_num": "0", "last_observed_tail": null, "is_caught_up": false}}
@@ -904,9 +904,9 @@
     },
     {
       "rule": "R10a",
-      "name": "reconnect resumes at next_seq_num with remaining count, bytes, and until_timestamp",
+      "name": "reconnect resumes at next_seq_num with remaining count, bytes, and until",
       "start": {"seq_num": "0"},
-      "stop": {"count": "5", "bytes": "100", "until_timestamp": "999"},
+      "stop": {"count": "5", "bytes": "100", "until": "999"},
       "steps": [
         {"op": "receive_batch", "records": [{"seq_num": "0", "timestamp": "100", "body_len": 12}, {"seq_num": "1", "timestamp": "101", "body_len": 22}], "tail": null},
         {"op": "pull", "expect": {"iteration": {"record": "0"}, "next_seq_num": "1", "last_observed_tail": null, "is_caught_up": false}},
