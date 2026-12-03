@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "s2/**"
+      - "sdk/**"
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
