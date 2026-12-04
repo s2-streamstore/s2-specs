@@ -2640,7 +2640,7 @@
           {
             "name": "wait",
             "in": "query",
-            "description": "Duration in seconds to wait for new records.\nThe default duration is 0 if there is a bound on `count`, `bytes`, or `until`, and otherwise infinite.\nNon-streaming reads are always bounded on `count` and `bytes`, so you can achieve long poll semantics by specifying a non-zero duration up to 60 seconds.\nIn the context of an SSE or S2S streaming read, the duration will bound how much time can elapse between records throughout the lifetime of the session.\nWhen a streaming read ends cleanly at the tail without exhausting `count` or `bytes`, its final message carries `tail` (see `ReadBatch.tail`).",
+            "description": "Duration in seconds to wait for new records at the tail.\nDefaults to 0 when bounded by `count`, `bytes`, or `until`, and infinite otherwise.\nUnary reads are always bounded by `count` and `bytes`, and support long polling with `wait` up to 60 seconds.\nStreaming reads (SSE or S2S) apply `wait` as the maximum idle time between records across the session.",
             "required": false,
             "schema": {
               "type": "integer",
@@ -4207,7 +4207,7 @@
             "items": {
               "$ref": "#/components/schemas/SequencedRecord"
             },
-            "description": "Records that are durably sequenced on the stream, retrieved based on the requested criteria.\nThis can only be empty in response to a unary read (i.e. not SSE), when no records are available before reaching the tail or an explicit bound (`count`, `bytes`, `until`, or `wait`)."
+            "description": "Records that are durably sequenced on the stream, retrieved based on the requested criteria.\nEmpty only on a unary read (never on an SSE `batch` event), when no records match before reaching the tail or a `count`, `bytes`, or `until` bound."
           },
           "tail": {
             "oneOf": [
@@ -4216,7 +4216,7 @@
               },
               {
                 "$ref": "#/components/schemas/StreamPosition",
-                "description": "Sequence number that will be assigned to the next record on the stream, and timestamp of the last record.\nPresent only when reading recent records or upon reaching the tail. On a `200` unary read that reaches the tail without exhausting the effective `count` or `bytes` limit, `tail` is always populated. On a streaming read, reaching the tail without exhausting `count` or `bytes` is always signaled by either a `batch` with `tail.seq_num` one past its last record or an immediate `ping` event carrying `tail` (both when switching to live following and as a final message before `[DONE]` when ending cleanly at the tail)."
+                "description": "Sequence number that will be assigned to the next record on the stream, and timestamp of the last record.\nPresent when reading recent records or upon reaching the tail. Always populated on a unary read that reaches the tail without exhausting its effective `count` or `bytes` limit. On a streaming read, reaching the tail without exhausting `count` or `bytes` is always signaled by either a `batch` with `tail.seq_num` one past its last record or an immediate `ping` carrying `tail` (both when entering live following and before `[DONE]` when ending cleanly at the tail)."
               }
             ]
           }
