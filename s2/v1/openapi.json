@@ -4112,7 +4112,7 @@
       },
       "PingEventData": {
         "type": "object",
-        "description": "Heartbeat carrying the tail, sent only when the server has nothing earlier to send.\nEmitted immediately upon reaching the tail when switching to live following (if the last `batch` did not already reach it), at least every 15 seconds while waiting at the tail for new records, or as a final message before `[DONE]` when ending cleanly at the tail if the last `batch` did not already reach it.",
+        "description": "Heartbeat carrying the tail, sent only when the server has nothing earlier to send.\nEmitted upon reaching the tail (when entering live following or before `[DONE]`, if the last `batch` did not already reach it) and at least every 15 seconds while waiting for new records.",
         "required": [
           "timestamp",
           "tail"
@@ -4216,7 +4216,7 @@
               },
               {
                 "$ref": "#/components/schemas/StreamPosition",
-                "description": "Sequence number that will be assigned to the next record on the stream, and timestamp of the last record.\nPresent when reading recent records or upon reaching the tail. Always populated on a unary read that reaches the tail without exhausting its effective `count` or `bytes` limit. On a streaming read, reaching the tail without exhausting `count` or `bytes` is always signaled by either a `batch` with `tail.seq_num` one past its last record or an immediate `ping` carrying `tail` (both when entering live following and before `[DONE]` when ending cleanly at the tail)."
+                "description": "Sequence number that will be assigned to the next record on the stream, and timestamp of the last record.\nPresent when reading recent records or upon reaching the tail.\nAlways reported when a read reaches the tail without hitting its `count` or `bytes` limit—on the batch for unary reads, and via the batch or a `ping` event for streaming reads."
               }
             ]
           }

@@ -76,6 +76,7 @@ message ReadBatch {
   // On a session, empty only as a heartbeat carrying `tail`—sent upon reaching the tail when entering live following, at least every 15 seconds while waiting, or before ending cleanly at the tail.
   repeated SequencedRecord records = 1;
   // Sequence number that will be assigned to the next record on the stream, and timestamp of the last record.
-  // Present when reading recent records, upon reaching the tail, or on a session heartbeat. Always populated on a unary read that reaches the tail without exhausting its effective `count` or `bytes` limit. On a session, reaching the tail without exhausting `count` or `bytes` is always signaled by either a record batch with `tail.seq_num` one past its last record or an immediate heartbeat carrying `tail` (both when entering live following and before ending cleanly at the tail).
+  // Present when reading recent records, upon reaching the tail, or on a session heartbeat.
+  // Always reported when a read reaches the tail without hitting its `count` or `bytes` limit—on the batch for unary reads, and via the batch or a heartbeat for sessions.
   optional StreamPosition tail = 2;
 }
