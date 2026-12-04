@@ -2640,7 +2640,7 @@
           {
             "name": "wait",
             "in": "query",
-            "description": "Duration in seconds to wait for new records.\nThe default duration is 0 if there is a bound on `count`, `bytes`, or `until`, and otherwise infinite.\nNon-streaming reads are always bounded on `count` and `bytes`, so you can achieve long poll semantics by specifying a non-zero duration up to 60 seconds.\nIn the context of an SSE or S2S streaming read, the duration will bound how much time can elapse between records throughout the lifetime of the session.\nWhen `wait` is 0 (explicitly or by default), a unary read that reaches the tail with no records returns `416` unless stopped first by `count`, `bytes`, or `until`.\nWhen a streaming read ends cleanly at the tail without exhausting `count` or `bytes`, its final message carries `tail` (see `ReadBatch.tail`).",
+            "description": "Duration in seconds to wait for new records.\nThe default duration is 0 if there is a bound on `count`, `bytes`, or `until`, and otherwise infinite.\nNon-streaming reads are always bounded on `count` and `bytes`, so you can achieve long poll semantics by specifying a non-zero duration up to 60 seconds.\nIn the context of an SSE or S2S streaming read, the duration will bound how much time can elapse between records throughout the lifetime of the session.\nWhen a streaming read ends cleanly at the tail without exhausting `count` or `bytes`, its final message carries `tail` (see `ReadBatch.tail`).",
             "required": false,
             "schema": {
               "type": "integer",
@@ -2716,7 +2716,7 @@
             }
           },
           "416": {
-            "description": "Requested starting position is beyond the tail without `clamp` (`seq_num > tail.seq_num` or `timestamp > tail.timestamp`), or a unary read with `wait` of `0` reached the tail with no records (unless stopped first by `count`, `bytes`, or `until`).",
+            "description": "Requested starting position is beyond the tail without `clamp` (`seq_num > tail.seq_num` or `timestamp > tail.timestamp`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4207,7 +4207,7 @@
             "items": {
               "$ref": "#/components/schemas/SequencedRecord"
             },
-            "description": "Records that are durably sequenced on the stream, retrieved based on the requested criteria.\nThis can only be empty in response to a unary read (i.e. not SSE), if the request cannot be satisfied without violating an explicit bound (`count`, `bytes`, `until`, or `wait`)."
+            "description": "Records that are durably sequenced on the stream, retrieved based on the requested criteria.\nThis can only be empty in response to a unary read (i.e. not SSE), when no records are available before reaching the tail or an explicit bound (`count`, `bytes`, `until`, or `wait`)."
           },
           "tail": {
             "oneOf": [

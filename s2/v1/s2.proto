@@ -72,7 +72,7 @@ message SequencedRecord {
 // Success response message to a Read request.
 message ReadBatch {
   // Records that are durably sequenced on the stream, retrieved based on the requested criteria.
-  // This can only be empty in response to a unary read if the request cannot be satisfied without violating an explicit bound (`count`, `bytes`, `until`, or `wait`).
+  // This can only be empty in response to a unary read when no records are available before reaching the tail or an explicit bound (`count`, `bytes`, `until`, or `wait`).
   // In the context of a session, it can be empty only as a heartbeat message carrying `tail`, sent upon reaching the tail when switching to live following, at least every 15 seconds while waiting for new records, or before ending cleanly at the tail.
   repeated SequencedRecord records = 1;
   // Sequence number that will be assigned to the next record on the stream, and timestamp of the last record.
