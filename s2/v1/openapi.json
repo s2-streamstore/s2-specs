@@ -2609,7 +2609,7 @@
           {
             "name": "count",
             "in": "query",
-            "description": "Record count limit.\nNon-streaming reads are capped by the default limit of 1000 records.",
+            "description": "Record count limit.\nUnary reads are capped at 1000 records.",
             "required": false,
             "schema": {
               "type": "integer",
@@ -2620,7 +2620,7 @@
           {
             "name": "bytes",
             "in": "query",
-            "description": "Metered bytes limit.\nNon-streaming reads are capped by the default limit of 1 MiB.",
+            "description": "Metered bytes limit.\nUnary reads are capped at 1 MiB.",
             "required": false,
             "schema": {
               "type": "integer",
@@ -4207,7 +4207,7 @@
             "items": {
               "$ref": "#/components/schemas/SequencedRecord"
             },
-            "description": "Records that are durably sequenced on the stream, retrieved based on the requested criteria.\nEmpty only on a unary read (never on an SSE `batch` event), when no records match before reaching the tail or a `count`, `bytes`, or `until` bound."
+            "description": "Records that are durably sequenced on the stream, retrieved based on the requested criteria.\nNever empty on an SSE `batch` event. On a unary read, empty when no records match before reaching the tail or a `count`, `bytes`, or `until` bound."
           },
           "tail": {
             "oneOf": [
