@@ -2550,7 +2550,7 @@
           {
             "name": "s2-stream-config",
             "in": "header",
-            "description": "JSON-encoded `StreamConfig` to apply if the stream is created on append or read.\nUnset fields inherit the basin's default stream configuration.\nIgnored if the stream already exists.\nCompact JSON is preferred.",
+            "description": "JSON-encoded `StreamConfig` to apply if the stream is created on append, read, or check-tail.\nUnset fields inherit the basin's default stream configuration.\nIgnored if the stream already exists.\nCompact JSON is preferred.",
             "required": false,
             "content": {
               "application/json": {
@@ -2784,7 +2784,7 @@
           {
             "name": "s2-stream-config",
             "in": "header",
-            "description": "JSON-encoded `StreamConfig` to apply if the stream is created on append or read.\nUnset fields inherit the basin's default stream configuration.\nIgnored if the stream already exists.\nCompact JSON is preferred.",
+            "description": "JSON-encoded `StreamConfig` to apply if the stream is created on append, read, or check-tail.\nUnset fields inherit the basin's default stream configuration.\nIgnored if the stream already exists.\nCompact JSON is preferred.",
             "required": false,
             "content": {
               "application/json": {
@@ -2925,7 +2925,7 @@
           "records"
         ],
         "summary": "Check the tail.",
-        "description": "Creates a missing stream with the basin's default config if `create_stream_on_read` is enabled.",
+        "description": "Creates a missing stream if `create_stream_on_read` is enabled, applying `s2-stream-config`.",
         "operationId": "check_tail",
         "parameters": [
           {
@@ -2935,6 +2935,27 @@
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/StreamNameStr"
+            }
+          },
+          {
+            "name": "s2-stream-config",
+            "in": "header",
+            "description": "JSON-encoded `StreamConfig` to apply if the stream is created on append, read, or check-tail.\nUnset fields inherit the basin's default stream configuration.\nIgnored if the stream already exists.\nCompact JSON is preferred.",
+            "required": false,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreamConfig"
+                },
+                "example": {
+                  "delete_on_empty": {
+                    "min_age_secs": 300
+                  },
+                  "retention_policy": {
+                    "age": 3600
+                  }
+                }
+              }
             }
           }
         ],
