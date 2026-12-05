@@ -2609,7 +2609,7 @@
           {
             "name": "count",
             "in": "query",
-            "description": "Record count limit.\nNon-streaming reads are capped by the default limit of 1000 records.",
+            "description": "Record count limit.\nSingle-batch reads are capped at 1000 records.",
             "required": false,
             "schema": {
               "type": "integer",
@@ -2620,7 +2620,7 @@
           {
             "name": "bytes",
             "in": "query",
-            "description": "Metered bytes limit.\nNon-streaming reads are capped by the default limit of 1 MiB.",
+            "description": "Metered bytes limit.\nSingle-batch reads are capped at 1 MiB.",
             "required": false,
             "schema": {
               "type": "integer",
@@ -2640,7 +2640,7 @@
           {
             "name": "wait",
             "in": "query",
-            "description": "Duration in seconds to wait for new records.\nThe default duration is 0 if there is a bound on `count`, `bytes`, or `until`, and otherwise infinite.\nNon-streaming reads are always bounded on `count` and `bytes`, so you can achieve long poll semantics by specifying a non-zero duration up to 60 seconds.\nIn the context of an SSE or S2S streaming read, the duration will bound how much time can elapse between records throughout the lifetime of the session.\nWhen `wait` is 0 (explicitly or by default), a unary read that reaches the tail with no records returns `416` unless stopped first by `count`, `bytes`, or `until`.\nWhen a streaming read ends cleanly at the tail without exhausting `count` or `bytes`, its final message carries `tail` (see `ReadBatch.tail`).",
+            "description": "Duration in seconds to wait for new records at the tail.\nDefaults to 0 when bounded by `count`, `bytes`, or `until`, and infinite otherwise.\nSingle-batch reads are always bounded by `count` and `bytes`, and support long polling with `wait` up to 60 seconds.\nRead sessions (SSE or S2S) apply `wait` as the maximum idle time between records across the session.",
             "required": false,
             "schema": {
               "type": "integer",
@@ -2716,7 +2716,7 @@
             }
           },
           "416": {
-            "description": "Requested starting position is beyond the tail without `clamp` (`seq_num > tail.seq_num` or `timestamp > tail.timestamp`), or a unary read with `wait` of `0` reached the tail with no records (unless stopped first by `count`, `bytes`, or `until`).",
+            "description": "Requested starting position is beyond the tail without `clamp` (`seq_num > tail.seq_num` or `timestamp > tail.timestamp`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -3595,7 +3595,7 @@
             }
           }
         ],
-        "description": "Payload of an SSE `error` event emitted when a streaming read terminates with an error, carrying the HTTP status code alongside the error details."
+        "description": "Payload of an SSE `error` event emitted when a read session terminates with an error, carrying the HTTP status code alongside the error details."
       },
       "ErrorInfo": {
         "type": "object",
@@ -4112,7 +4112,7 @@
       },
       "PingEventData": {
         "type": "object",
-        "description": "Heartbeat carrying the tail, sent only when the server has nothing earlier to send.\nEmitted immediately upon reaching the tail when switching to live following (if the last `batch` did not already reach it), at least every 15 seconds while waiting at the tail for new records, or as a final message before `[DONE]` when ending cleanly at the tail if the last `batch` did not already reach it.",
+        "description": "Heartbeat carrying the tail, sent only when the server has nothing earlier to send.\nEmitted upon reaching the tail (when entering live following or before `[DONE]`, if the last `batch` did not already report it) and at least every 15 seconds while waiting for new records.",
         "required": [
           "timestamp",
           "tail"
@@ -4207,7 +4207,7 @@
             "items": {
               "$ref": "#/components/schemas/SequencedRecord"
             },
-            "description": "Records that are durably sequenced on the stream, retrieved based on the requested criteria.\nThis can only be empty in response to a unary read (i.e. not SSE), if the request cannot be satisfied without violating an explicit bound (`count`, `bytes`, `until`, or `wait`)."
+            "description": "Records that are durably sequenced on the stream, retrieved based on the requested criteria.\nNever empty on an SSE `batch` event. On a single-batch read, empty when no records match before reaching the tail (including after `wait` elapses) or hitting a `count`, `bytes`, or `until` bound."
           },
           "tail": {
             "oneOf": [
@@ -4216,7 +4216,7 @@
               },
               {
                 "$ref": "#/components/schemas/StreamPosition",
-                "description": "Sequence number that will be assigned to the next record on the stream, and timestamp of the last record.\nPresent only when reading recent records or upon reaching the tail. On a `200` unary read that reaches the tail without exhausting the effective `count` or `bytes` limit, `tail` is always populated. On a streaming read, reaching the tail without exhausting `count` or `bytes` is always signaled by either a `batch` with `tail.seq_num` one past its last record or an immediate `ping` event carrying `tail` (both when switching to live following and as a final message before `[DONE]` when ending cleanly at the tail)."
+                "description": "Sequence number that will be assigned to the next record on the stream, and timestamp of the last record.\nIncluded whenever a read reaches the tail without hitting a `count` or `bytes` limit (for read sessions, on the batch or a `ping` event), as well as on non-empty batches serving recent records."
               }
             ]
           }
