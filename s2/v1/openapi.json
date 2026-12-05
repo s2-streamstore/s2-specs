@@ -2609,7 +2609,7 @@
           {
             "name": "count",
             "in": "query",
-            "description": "Record count limit.\nUnary reads are capped at 1000 records.",
+            "description": "Record count limit.\nSingle-batch reads are capped at 1000 records.",
             "required": false,
             "schema": {
               "type": "integer",
@@ -2620,7 +2620,7 @@
           {
             "name": "bytes",
             "in": "query",
-            "description": "Metered bytes limit.\nUnary reads are capped at 1 MiB.",
+            "description": "Metered bytes limit.\nSingle-batch reads are capped at 1 MiB.",
             "required": false,
             "schema": {
               "type": "integer",
@@ -2640,7 +2640,7 @@
           {
             "name": "wait",
             "in": "query",
-            "description": "Duration in seconds to wait for new records at the tail.\nDefaults to 0 when bounded by `count`, `bytes`, or `until`, and infinite otherwise.\nUnary reads are always bounded by `count` and `bytes`, and support long polling with `wait` up to 60 seconds.\nStreaming reads (SSE or S2S) apply `wait` as the maximum idle time between records across the session.",
+            "description": "Duration in seconds to wait for new records at the tail.\nDefaults to 0 when bounded by `count`, `bytes`, or `until`, and infinite otherwise.\nSingle-batch reads are always bounded by `count` and `bytes`, and support long polling with `wait` up to 60 seconds.\nStreaming reads (SSE or S2S) apply `wait` as the maximum idle time between records across the session.",
             "required": false,
             "schema": {
               "type": "integer",
@@ -4207,7 +4207,7 @@
             "items": {
               "$ref": "#/components/schemas/SequencedRecord"
             },
-            "description": "Records that are durably sequenced on the stream, retrieved based on the requested criteria.\nNever empty on an SSE `batch` event. On a unary read, empty when no records match before reaching the tail (including after `wait` elapses) or hitting a `count`, `bytes`, or `until` bound."
+            "description": "Records that are durably sequenced on the stream, retrieved based on the requested criteria.\nNever empty on an SSE `batch` event. On a single-batch read, empty when no records match before reaching the tail (including after `wait` elapses) or hitting a `count`, `bytes`, or `until` bound."
           },
           "tail": {
             "oneOf": [
@@ -4216,7 +4216,7 @@
               },
               {
                 "$ref": "#/components/schemas/StreamPosition",
-                "description": "Sequence number that will be assigned to the next record on the stream, and timestamp of the last record.\nAlways reported when a read reaches the tail without hitting its effective `count` or `bytes` limit—on the batch for unary reads, and via a batch with `tail.seq_num` one past its last record or a `ping` event for streaming reads. Also included on non-empty batches serving recent records; an empty unary batch carries `tail` only when the read reached the tail."
+                "description": "Sequence number that will be assigned to the next record on the stream, and timestamp of the last record.\nAlways reported when a read reaches the tail without hitting its effective `count` or `bytes` limit—on the batch for single-batch reads, and via a batch with `tail.seq_num` one past its last record or a `ping` event for streaming reads. Also included on non-empty batches serving recent records; an empty single-batch read carries `tail` only when the read reached the tail."
               }
             ]
           }
