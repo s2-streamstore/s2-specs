@@ -2640,7 +2640,7 @@
           {
             "name": "wait",
             "in": "query",
-            "description": "Duration in seconds to wait for new records at the tail.\nDefaults to 0 when bounded by `count`, `bytes`, or `until`, and infinite otherwise.\nSingle-batch reads are always bounded by `count` and `bytes`, and support long polling with `wait` up to 60 seconds.\nStreaming reads (SSE or S2S) apply `wait` as the maximum idle time between records across the session.",
+            "description": "Duration in seconds to wait for new records at the tail.\nDefaults to 0 when bounded by `count`, `bytes`, or `until`, and infinite otherwise.\nSingle-batch reads are always bounded by `count` and `bytes`, and support long polling with `wait` up to 60 seconds.\nRead sessions (SSE or S2S) apply `wait` as the maximum idle time between records across the session.",
             "required": false,
             "schema": {
               "type": "integer",
@@ -3595,7 +3595,7 @@
             }
           }
         ],
-        "description": "Payload of an SSE `error` event emitted when a streaming read terminates with an error, carrying the HTTP status code alongside the error details."
+        "description": "Payload of an SSE `error` event emitted when a read session terminates with an error, carrying the HTTP status code alongside the error details."
       },
       "ErrorInfo": {
         "type": "object",
@@ -4216,7 +4216,7 @@
               },
               {
                 "$ref": "#/components/schemas/StreamPosition",
-                "description": "Sequence number that will be assigned to the next record on the stream, and timestamp of the last record.\nAlways reported when a read reaches the tail without hitting its effective `count` or `bytes` limit—on the batch for single-batch reads, and via a batch with `tail.seq_num` one past its last record or a `ping` event for streaming reads. Also included on non-empty batches serving recent records; an empty single-batch read carries `tail` only when the read reached the tail."
+                "description": "Sequence number that will be assigned to the next record on the stream, and timestamp of the last record.\nAlways reported when a read reaches the tail without hitting its effective `count` or `bytes` limit—on the batch for single-batch reads, and via a batch with `tail.seq_num` one past its last record or a `ping` event for read sessions. Also included on non-empty batches serving recent records; an empty single-batch read carries `tail` only when the read reached the tail."
               }
             ]
           }
