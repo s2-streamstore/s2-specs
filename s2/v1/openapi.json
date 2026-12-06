@@ -2610,7 +2610,7 @@
           {
             "name": "clamp",
             "in": "query",
-            "description": "Start reading from the tail if the requested position is beyond it (`seq_num > tail.seq_num` or `timestamp > tail.timestamp`).\nWithout `clamp`, such a request returns `416 Range Not Satisfiable` (unless `count=0` or `bytes=0`, which returns an empty response without waiting and omits `tail`).",
+            "description": "Start reading from the tail if the requested position is beyond it (`seq_num > tail.seq_num` or `timestamp > tail.timestamp`).\nWithout `clamp`, such a request returns `416 Range Not Satisfiable`.",
             "required": false,
             "schema": {
               "type": "boolean"
@@ -2619,23 +2619,23 @@
           {
             "name": "count",
             "in": "query",
-            "description": "Record count limit.\nSingle-batch reads cap values at 1000 records.\nA value of 0 returns an empty response without waiting (no `416`, no `tail`).",
+            "description": "Record count limit (must be at least 1).\nSingle-batch reads cap values at 1000 records.",
             "required": false,
             "schema": {
               "type": "integer",
               "format": "int64",
-              "minimum": 0
+              "minimum": 1
             }
           },
           {
             "name": "bytes",
             "in": "query",
-            "description": "Metered bytes limit.\nSingle-batch reads cap values at 1 MiB.\nA value of 0 returns an empty response without waiting (no `416`, no `tail`).",
+            "description": "Metered bytes limit (must be at least 1).\nSingle-batch reads cap values at 1 MiB.",
             "required": false,
             "schema": {
               "type": "integer",
               "format": "int64",
-              "minimum": 0
+              "minimum": 1
             }
           },
           {
