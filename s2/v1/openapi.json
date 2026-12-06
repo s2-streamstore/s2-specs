@@ -2550,7 +2550,7 @@
           {
             "name": "s2-stream-config",
             "in": "header",
-            "description": "JSON-encoded `StreamConfig` to apply if the stream is created on append or read.\nUnset fields inherit the basin's default stream configuration.\nIgnored if the stream already exists.\nCompact JSON is preferred.",
+            "description": "JSON-encoded `StreamConfig` to apply if the stream is created on append, read, or check-tail.\nUnset fields inherit the basin's default stream configuration.\nIgnored if the stream already exists.\nCompact JSON is preferred.",
             "required": false,
             "content": {
               "application/json": {
@@ -2566,6 +2566,16 @@
                   }
                 }
               }
+            }
+          },
+          {
+            "name": "last-event-id",
+            "in": "header",
+            "description": "Resume an SSE read session (`Accept: text/event-stream`) after the `id` of the last delivered `batch` event (`seq_num,count,bytes`).\nIgnored for non-SSE reads. Overrides the starting position to `seq_num + 1`, subtracts delivered `count` and `bytes` from the request's bounds, and ignores `clamp`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+,[0-9]+,[0-9]+$"
             }
           },
           {
@@ -2609,29 +2619,29 @@
           {
             "name": "count",
             "in": "query",
-            "description": "Record count limit.\nSingle-batch reads are capped at 1000 records.",
+            "description": "Record count limit (must be at least 1).\nSingle-batch reads cap values at 1000 records.",
             "required": false,
             "schema": {
               "type": "integer",
               "format": "int64",
-              "minimum": 0
+              "minimum": 1
             }
           },
           {
             "name": "bytes",
             "in": "query",
-            "description": "Metered bytes limit.\nSingle-batch reads are capped at 1 MiB.",
+            "description": "Metered bytes limit (must be at least 1).\nSingle-batch reads cap values at 1 MiB.",
             "required": false,
             "schema": {
               "type": "integer",
               "format": "int64",
-              "minimum": 0
+              "minimum": 1
             }
           },
           {
             "name": "until",
             "in": "query",
-            "description": "Exclusive timestamp to read until.\nSince record timestamps never decrease, a read at the tail stops without waiting once `tail.timestamp >= until`.",
+            "description": "Exclusive timestamp to read until.\nSince record timestamps never decrease, a read at the tail stops without waiting once `tail.timestamp >= until`.\nWhen starting by `timestamp`, `timestamp >= until` is rejected with `422` (`invalid`).",
             "required": false,
             "schema": {
               "$ref": "#/components/schemas/u64"
@@ -2640,7 +2650,7 @@
           {
             "name": "wait",
             "in": "query",
-            "description": "Duration in seconds to wait for new records at the tail.\nDefaults to 0 when bounded by `count`, `bytes`, or `until`, and infinite otherwise.\nSingle-batch reads are always bounded by `count` and `bytes`, and support long polling with `wait` up to 60 seconds.\nRead sessions (SSE or S2S) apply `wait` as the maximum idle time between records across the session.",
+            "description": "Duration in seconds to wait for new records at the tail.\nDefaults to 0 when bounded by `count`, `bytes`, or `until`, and infinite otherwise.\nSingle-batch reads are always bounded by `count` and `bytes`, and support long polling with `wait` up to 60 seconds (larger values are capped).\nRead sessions (SSE or S2S) apply `wait` as the maximum idle time between records across the session.",
             "required": false,
             "schema": {
               "type": "integer",
@@ -2724,6 +2734,16 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
           }
         }
       },
@@ -2764,7 +2784,7 @@
           {
             "name": "s2-stream-config",
             "in": "header",
-            "description": "JSON-encoded `StreamConfig` to apply if the stream is created on append or read.\nUnset fields inherit the basin's default stream configuration.\nIgnored if the stream already exists.\nCompact JSON is preferred.",
+            "description": "JSON-encoded `StreamConfig` to apply if the stream is created on append, read, or check-tail.\nUnset fields inherit the basin's default stream configuration.\nIgnored if the stream already exists.\nCompact JSON is preferred.",
             "required": false,
             "content": {
               "application/json": {
@@ -2864,6 +2884,16 @@
               }
             }
           },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Append rate limit exceeded (`rate_limited`). No records were appended.",
             "headers": {
@@ -2905,6 +2935,7 @@
           "records"
         ],
         "summary": "Check the tail.",
+        "description": "Creates a missing stream if `create_stream_on_read` is enabled, applying `s2-stream-config`.",
         "operationId": "check_tail",
         "parameters": [
           {
@@ -2914,6 +2945,27 @@
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/StreamNameStr"
+            }
+          },
+          {
+            "name": "s2-stream-config",
+            "in": "header",
+            "description": "JSON-encoded `StreamConfig` to apply if the stream is created on append, read, or check-tail.\nUnset fields inherit the basin's default stream configuration.\nIgnored if the stream already exists.\nCompact JSON is preferred.",
+            "required": false,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreamConfig"
+                },
+                "example": {
+                  "delete_on_empty": {
+                    "min_age_secs": 300
+                  },
+                  "retention_policy": {
+                    "age": 3600
+                  }
+                }
+              }
             }
           }
         ],
@@ -2969,6 +3021,16 @@
             }
           },
           "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorInfo"
+                }
+              }
+            }
+          },
+          "422": {
             "description": "",
             "content": {
               "application/json": {
@@ -4112,7 +4174,7 @@
       },
       "PingEventData": {
         "type": "object",
-        "description": "Heartbeat carrying the tail, sent only when the server has nothing earlier to send.\nEmitted upon reaching the tail (when entering live following or before `[DONE]`, if the last `batch` did not already report it) and at least every 15 seconds while waiting for new records.",
+        "description": "Heartbeat carrying the tail, sent only when the server has nothing earlier to send.\nEmitted when caught up at the tail (guaranteed if the last `batch` did not already report it) and at least every 15 seconds while waiting for new records.",
         "required": [
           "timestamp",
           "tail"
