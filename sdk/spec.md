@@ -41,7 +41,7 @@ Rules in this specification—and choices left to individual SDKs—are guided b
   - any error from an operation without side effects (such as a read, `Batcher`, or synchronous batching, A5c) or from `submit()`, which atomically accepts nothing on failure (A4c);
   - any `412` response, whether typed or plain (E4e);
   - any server error whose code is listed with no side effects in [`error-codes.json`](../s2/v1/error-codes.json) (E4a);
-  - `ValidationError`, `ClientClosedError`, `ConnectError`, and any `ConnectionLostError` that occurs before the request was sent (or, on an append session, while no batch was in flight) or that the server reports as unprocessed (`REFUSED_STREAM`, or—when the transport exposes that guarantee—an HTTP/2 stream above a `GOAWAY` `last_stream_id`);
+  - `ValidationError`, `ClientClosedError`, `ConnectError`, and any `ConnectionLostError` that occurs before the request was sent (or, on an append session, while no batch was in flight) or that the server reports as unprocessed (when the transport exposes that guarantee: `REFUSED_STREAM`, or an HTTP/2 stream above a `GOAWAY` `last_stream_id`);
   - `SessionClosedError` (E6).
 
   Every other error is **indefinite**: it may have had a side effect. Indefinite errors include unrecognized error codes, timeouts, failed SDK checks, and every `AbortedError` on an operation with side effects other than `submit()`.
