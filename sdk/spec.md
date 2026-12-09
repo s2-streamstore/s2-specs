@@ -514,7 +514,7 @@ In Go, `net/http`'s `Response.Body.Read` cannot be canceled independently withou
 
 | Language | Error named `XError` (E3) | Base type (E1) | Typed server error (E2) | Wrapper cause, in addition to accessor (E5b) | Cause carried by `AbortedError` (A8c, R9d, T8; none for `client.close()`, C12) |
 |---|---|---|---|---|---|
-| Python | Class `XError`; `TimeoutError` also subclasses the built-in `TimeoutError` | Class `S2Error`, subclassed by every error | Subclass of `ServerError` | `__cause__` | The triggering exception (none for `abort()`) |
+| Python | Class `XError`; `TimeoutError` does not subclass the built-in `TimeoutError` | Class `S2Error`, subclassed by every error | Subclass of `ServerError` | `__cause__` | The triggering exception (none for `abort()`) |
 | TypeScript | Class `XError`, with `name === "XError"` | Class `S2Error`, subclassed by every error | Subclass of `ServerError` | `cause` | `signal.reason`, or the reason passed to `writable.abort()` / `writer.abort()` |
 | Go | Struct pointer `*XError`, matched with `errors.As` | Interface `S2Error`, implemented by every error | Type that `errors.As` also matches as `*ServerError` | None (kept out of the `Unwrap` chain) | The context error, in the `Unwrap` chain so `errors.Is(err, context.Canceled)` holds |
 | Rust | Variant `X` of the operation's error enum | `S2Error`, which every operation's error enum converts into | Variant of the operation's error enum carrying `ServerError` | `source()` | None |
