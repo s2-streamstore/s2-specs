@@ -162,6 +162,14 @@ Every error surfaced to the caller exposes two predicates indicating what is saf
    However, on an append session, any response ending in the table above other than `ProtocolError` on an attempt that made progress (T5a) with no batch in flight ends the attempt without error and without consuming retry budget (T10), retiring the connection on `server_draining`/`hot_server` (T6); timeouts (T7) are never dropped under this rule.
 
 10. **Ending an attempt.** An attempt ends when its response ends or fails (T9), on handover (T6), on idle close (A3), when a read session's remaining `count` or `bytes` reaches `0` (R10c), or when its session observes a close or abort (A8, R9). Ending an attempt aborts or resets its underlying request unless both directions have already closed with all request bytes transmitted (half-closing alone is not enough), so the session never waits on a trailing end-of-stream or holds a pooled stream slot open (C13). Afterward, it sends no further bytes, ignores anything received, and stops all its timers and waits; whether the attempt sent each batch is fixed atomically with ending and error classification (so any batch whose bytes reached the transport before the session ends the attempt on abort counts as sent under A6a, never definite `SessionClosedError`). Events received before it ended take effect first, in order: acks settle their batches (A6), and fetched records are delivered unless discarded by close or abort (R9). Only the first error on an attempt takes effect; later errors are ignored.
+11. **Retry callback.** `on_retry` is an optional synchronous callback on the client's retry configuration (and any derived handle override, C13). Whenever a failed attempt is about to back off and retry (T1)—and the call, session, or client has not already been canceled, closed, or aborted—the SDK invokes `on_retry` before waiting for the backoff delay, with no internal locks held so the callback may inspect session state or close/abort the session or client, passing a `RetryEvent` with:
+    - `error`: the failed attempt's `S2Error` (E1, E4);
+    - `attempt`: the 1-based attempt number that failed in the current retry budget (matching `s2-attempt` in T4, resetting on session progress per T5a);
+    - `max_attempts`: the retry budget (`max_attempts`), or absent under `unbounded` (T5b);
+    - `delay`: the computed backoff delay about to be waited (T3);
+    - `operation`, and `basin` and `stream` when applicable (matching E7).
+
+    `on_retry` is never invoked for final errors (when no retry will follow), planned handovers (T6), dropped idle append endings (T9), transparent pooled-connection replacement (C13), or `wait` continuations (R10d). If the callback throws an exception or panics, the SDK catches and ignores it (logging at debug level per L2) so a failing observer never aborts retries or crashes a session.
 
 **Example.** An append session using the default `max_attempts` of 3, showing the `s2-attempt` header sent on each request:
 
@@ -366,6 +374,7 @@ Every SDK exposes these settings with these canonical names, defaults, and valid
 | `max_attempts` | client | 3 | `≥ 1` |
 | `min_base_delay`, `max_base_delay` | client | 100 ms, 1 s | `≥ 0`, with `min_base_delay ≤ max_base_delay` |
 | `append_retry_policy` | client | `all` | `all`, `no_side_effects` |
+| `on_retry` | client | unset | synchronous callback receiving `RetryEvent` (T11) |
 | `compression` | client | `none` | `none`, `gzip`, `zstd` |
 | `retry_policy` | `read()`, `ReadSession` | `budgeted` | `budgeted`, `unbounded` |
 | `max_unacked_bytes` | `AppendSession`, `Producer` | 5 MiB | `≥ 1 MiB` (and `≥ 2 × max_batch_bytes` on `Producer`) |
