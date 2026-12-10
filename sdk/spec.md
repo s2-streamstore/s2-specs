@@ -239,7 +239,7 @@ This chapter covers unary `append()`, `AppendSession` (batch-oriented), `Produce
    |---|---|---|---|---|---|
    | Opened | `open` | `0` | `0` | `0` | unknown |
    | Accepted (`submit()`) | unchanged | `+bytes` | `+1` / `+1` | unchanged | unchanged |
-   | Valid ack (A1) | unchanged | `−batch_bytes` | `−1` / `−batch_records` | `+1` / `+batch_records` | this ack |
+   | Valid ack (A1) | unchanged (`closed` on final ack during `closing`, A8a) | `−batch_bytes` | `−1` / `−batch_records` | `+1` / `+batch_records` | this ack |
    | `close()` called with pending work (A8a) | `closing` | unchanged | unchanged | unchanged | unchanged |
    | Closed cleanly or clean abort (A8a, A8c) | `closed` | `0` | `0` | unchanged | unchanged |
    | Closed with failure (A8b, A8c) | `failed` (carrying failure, A8) | `0` | `0` | unchanged | unchanged |
@@ -462,7 +462,7 @@ In TypeScript, a ticket is not thenable (so `await submit()` resolves on accepta
 
 In Rust, when using the split `reserve(bytes)` + `permit.submit()` API:
 
-- **Reservation validation.** `reserve(bytes)` validates `bytes` (`8` to `1 MiB` on `AppendSession`, `8` to `max_batch_bytes` on `Producer`) and fails with `SessionClosedError` if `closing` or `closed` (when both apply, either `ValidationError` or `SessionClosedError` is valid).
+- **Reservation validation.** `reserve(bytes)` validates `bytes` (`8` to `1 MiB` on `AppendSession`, `8` to `max_batch_bytes` on `Producer`) and fails with `SessionClosedError` if `closing`, `closed`, or `failed` (when both apply, either `ValidationError` or `SessionClosedError` is valid).
 - **FIFO capacity.** `reserve(bytes)` waits in A4a FIFO order for `bytes` of `max_unacked_bytes`.
 - **Accounting and drop.** Held permits count toward `unacked_bytes` (`+reserved` on reserve, `−reserved` on drop, `−excess` on `permit.submit()`) until the session closes, and do not count toward `unacked_batches`/`unacked_records` until submitted. Dropping an unused permit releases its reserved bytes and immediately re-evaluates waiters (A4a).
 - **Closing.** Entering `closed` or `failed` (A8a, A8b, or A8c) zeroes `unacked_bytes` and releases all held permits; subsequent permit drops are no-ops, and `close()` and `flush()` never wait on unsubmitted permits.
@@ -476,7 +476,7 @@ In Rust, when using the split `reserve(bytes)` + `permit.submit()` API:
 |---|---|
 | Python | `state()` returning a frozen dataclass (`AppendSessionState` / `ProducerState`) with `status` (`"open" \| "closing" \| "closed" \| "failed"`), `failure: S2Error \| None` (present iff `status == "failed"`), `unacked_bytes`, `unacked_batches` / `unacked_records`, `acked_batches` / `acked_records`, and `last_ack` |
 | TypeScript | `state()` returning an object combining `{ unackedBytes, unackedBatches / unackedRecords, ackedBatches / ackedRecords, lastAck }` with a discriminated union `({ status: "open" \| "closing" \| "closed"; failure: undefined } \| { status: "failed"; failure: S2Error })` |
-| Go | `State()` returning a value struct (`AppendSessionState` / `ProducerState`) with `Status` (`Open`, `Closing`, `Closed`, `Failed`), `Failure error` (non-nil iff `Status == Failed`), `UnackedBytes`, `UnackedBatches` / `UnackedRecords`, `AckedBatches` / `AckedRecords`, and `LastAck` |
+| Go | `State()` returning a value struct (`AppendSessionState` / `ProducerState`) with `Status` (`AppendSessionStatus`: open, closing, closed, failed), `Failure error` (non-nil iff `Status` is failed), `UnackedBytes`, `UnackedBatches` / `UnackedRecords`, `AckedBatches` / `AckedRecords`, and `LastAck` |
 | Rust | `state(&self)` returning `AppendSessionState` / `ProducerState` (`#[non_exhaustive]`) with `status: AppendSessionStatus` (`Open`, `Closing`, `Closed`, `Failed(AppendError)`), `unacked_bytes`, `unacked_batches` / `unacked_records`, `acked_batches` / `acked_records`, and `last_ack` |
 
 ### Batching

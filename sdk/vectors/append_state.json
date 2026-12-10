@@ -945,6 +945,7 @@
         {"op": "submit", "id": "r0", "body_len": 4, "expect": "accepted"},
         {"op": "check", "expect": {"status": "open", "unacked_bytes": 12, "unacked_records": 1, "acked_records": 0, "last_ack": null, "failure": null}},
         {"op": "close", "id": "c1", "pending": true},
+        {"op": "check", "expect": {"status": "closing", "unacked_bytes": 12, "unacked_records": 1, "acked_records": 0, "last_ack": null, "failure": null}},
         {"op": "expect_request", "attempt": 1},
         {"op": "expect_send", "record_count": 1},
         {"op": "send_ack", "start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}},
