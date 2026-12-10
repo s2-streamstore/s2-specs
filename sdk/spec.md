@@ -519,7 +519,7 @@ Optional event iteration (R6d) exposes records (or non-empty batches, R6a) along
 | Go | `NextEvent()` (or event iterator): returns the next record (or batch) or heartbeat `tail` |
 | Rust | `next_event(&mut self)`: returns `Option<Result<ReadEvent, ReadError>>` (`ReadEvent::Record` / `ReadEvent::Heartbeat`) or `Option<Result<ReadBatchEvent, ReadError>>` (`ReadBatchEvent::Batch` / `ReadBatchEvent::Heartbeat`) |
 
-In TypeScript, `nextEvent()` obeys the same single-consumer guard as `untilCaughtUp()`—throwing `TypeError` while `session.locked` is `true` or while `untilCaughtUp()` or another `nextEvent()` call is active (R6c)—and drains any item already enqueued in the `ReadableStream` queue (for example, after `reader.releaseLock()` mid-`pull()`) before pulling from the internal engine so interleaving never delivers out of order.
+In TypeScript, `nextEvent()` shares `untilCaughtUp()`'s single-consumer guard—failing with `TypeError` if used concurrently with a locked stream (`session.locked`), `untilCaughtUp()`, or another `nextEvent()` call (R6c)—and drains any item already enqueued in the `ReadableStream` queue (for example, after `reader.releaseLock()` mid-`pull()`) before pulling from the internal engine so interleaving never delivers out of order.
 
 ### Canceling a call
 
