@@ -1,0 +1,15 @@
+{
+  "cases": [
+    {
+      "rule": "A5b",
+      "name": "stopping after a linger flush leaves later input unconsumed",
+      "options": {"linger_ms": 5},
+      "steps": [
+        {"op": "offer", "body_hex": "41"},
+        {"op": "expect_batch", "bodies_hex": ["41"]},
+        {"op": "stop"},
+        {"op": "offer", "body_hex": "42", "expect": "unconsumed"}
+      ]
+    }
+  ]
+}
