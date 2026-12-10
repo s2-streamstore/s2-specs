@@ -233,22 +233,22 @@ This chapter covers unary `append()`, `AppendSession` (batch-oriented), `Produce
    - **a. Caller-initiated close (`close()`).** Transitions `open` → `closing`, stops accepting new work (A4c), immediately submits any `Producer` partial batch, and waits for all accepted work to settle. If nothing is pending when `close()` is called, it closes cleanly immediately; otherwise, the final ack's A9 update, its ticket settlement, and the clean close apply atomically with respect to concurrent abort. The session ends its current attempt (T10) and `close()` returns—or fails with the session's failure; every completing `close()` returns the same result.
    - **b. Terminal failure.** A final error closes the session immediately (even during `closing`), settles pending batches per A6, and propagates immediately from a `Producer`'s owned `AppendSession` (canceling `linger` and settling lingering records with `SessionClosedError`).
    - **c. Abort.** Client `close()` (C12) or a language abort trigger (see [Languages](#ending-a-session)) closes the session immediately (even during `closing`) and settles pending batches per A6 before `close()` completes; when it fails with `AbortedError`, the error carries the trigger as cause where supported.
-9. **State.** Sessions expose six non-blocking, concurrently safe (C11) accessors (for Rust permits, see [Languages](#accepting-a-record-or-batch)). Each reflects an event before that event's `submit()` returns or rejects, or before affected tickets, `flush()`, or `close()` settle—with `is_open` becoming `false` when `close()` enters `closing`, and `unacked_*` reaching `0` and `failure` reflecting any failure before pending tickets, `flush()`, and `close()` settle on failure or abort (A8b, A8c):
+9. **State.** Sessions expose a single non-blocking, concurrently safe (C11) atomic snapshot `state()` (see [Languages](#append-session-state), and [Accepting a record or batch](#accepting-a-record-or-batch) for Rust permits). Every field in a returned snapshot reflects one consistent point in the session's lifecycle—so callers never observe torn combinations across status, failure, and queue counters. Each event is reflected in `state()` before that event's `submit()` returns or rejects, or before affected tickets, `flush()`, or `close()` settle—with `status` becoming `closing` when `close()` enters `closing`, and `status` becoming `closed` or `failed` (with `unacked_*` reaching `0`) before pending tickets, `flush()`, and `close()` settle on close, failure, or abort (A8):
 
-   | Event | `is_open` | `unacked_bytes` | `unacked_batches` / `unacked_records` | `acked_batches` / `acked_records` | `last_ack` | `failure` |
-   |---|---|---|---|---|---|---|
-   | Opened | `true` | `0` | `0` | `0` | unknown | none |
-   | Accepted (`submit()`) | unchanged | `+bytes` | `+1` / `+1` | unchanged | unchanged | unchanged |
-   | Valid ack (A1) | unchanged | `−batch_bytes` | `−1` / `−batch_records` | `+1` / `+batch_records` | this ack | unchanged |
-   | `close()` called (A8a) | `false` | unchanged | unchanged | unchanged | unchanged | unchanged |
-   | Closed (A8a, A8b, or A8c) | `false` | `0` | `0` | unchanged | unchanged | session's failure (A8), or none |
+   | Event | `status` | `unacked_bytes` | `unacked_batches` / `unacked_records` | `acked_batches` / `acked_records` | `last_ack` |
+   |---|---|---|---|---|---|
+   | Opened | `open` | `0` | `0` | `0` | unknown |
+   | Accepted (`submit()`) | unchanged | `+bytes` | `+1` / `+1` | unchanged | unchanged |
+   | Valid ack (A1) | unchanged | `−batch_bytes` | `−1` / `−batch_records` | `+1` / `+batch_records` | this ack |
+   | `close()` called with pending work (A8a) | `closing` | unchanged | unchanged | unchanged | unchanged |
+   | Closed cleanly or clean abort (A8a, A8c) | `closed` | `0` | `0` | unchanged | unchanged |
+   | Closed with failure (A8b, A8c) | `failed` (carrying failure, A8) | `0` | `0` | unchanged | unchanged |
 
-   - **a. `unacked_bytes`.** Metered bytes held against `max_unacked_bytes` (A4a), including lingering `Producer` records until the session closes.
-   - **b. `unacked_batches` (`AppendSession`) and `unacked_records` (`Producer`).** Accepted batches or records currently pending.
+   - **a. `unacked_bytes`.** Metered bytes held against `max_unacked_bytes` (A4a), including lingering `Producer` records until the session enters `closed` or `failed`.
+   - **b. `unacked_batches` (`AppendSession`) and `unacked_records` (`Producer`).** Accepted batches or records currently pending (`0` once `closed` or `failed`).
    - **c. `acked_batches` (`AppendSession`) and `acked_records` (`Producer`).** Cumulative durably acknowledged batches or records, retained after close.
    - **d. `last_ack`.** Most recent durably acknowledged `AppendAck` (unknown before the first ack), retained after close.
-   - **e. `is_open`.** True while the session is `open` (accepting new work); false once `closing` or `closed` (A8).
-   - **f. `failure`.** The session's failure (A8)—matching what `close()` fails with and what `SessionClosedError.failure` exposes (E6)—or none while `open`, while `closing`, or after a clean close or clean abort. Retained after close.
+   - **e. `status` (and `failure`).** One of `open` (accepting new work), `closing` (`close()` called with pending work still draining, A8a), `closed` (cleanly closed or cleanly aborted, A8a/A8c), or `failed` (closed due to a terminal failure or non-idle abort, A8b/A8c), carrying the session's failure (A8)—matching what `close()` fails with and what `SessionClosedError.failure` exposes (E6)—if and only if `status` is `failed`. Retained after close.
 
 **Example.** Batches A, B, and C are accepted in order; unless noted, A and B were sent and C was not. The last error is final. "closed" is `SessionClosedError`, `412` is from E2a, "aborted" is `AbortedError`, and `Indefinite(x)` is `IndefiniteAppendError` wrapping `x`:
 
@@ -465,8 +465,19 @@ In Rust, when using the split `reserve(bytes)` + `permit.submit()` API:
 - **Reservation validation.** `reserve(bytes)` validates `bytes` (`8` to `1 MiB` on `AppendSession`, `8` to `max_batch_bytes` on `Producer`) and fails with `SessionClosedError` if `closing` or `closed` (when both apply, either `ValidationError` or `SessionClosedError` is valid).
 - **FIFO capacity.** `reserve(bytes)` waits in A4a FIFO order for `bytes` of `max_unacked_bytes`.
 - **Accounting and drop.** Held permits count toward `unacked_bytes` (`+reserved` on reserve, `−reserved` on drop, `−excess` on `permit.submit()`) until the session closes, and do not count toward `unacked_batches`/`unacked_records` until submitted. Dropping an unused permit releases its reserved bytes and immediately re-evaluates waiters (A4a).
-- **Closing.** Entering `closed` (A8a, A8b, or A8c) zeroes `unacked_bytes` and releases all held permits; subsequent permit drops are no-ops, and `close()` and `flush()` never wait on unsubmitted permits.
-- **`permit.submit()`.** `permit.submit()` validates the payload against A2, the reservation bound, and (on `Producer`) A5 sequence-number overflow, and fails with `SessionClosedError` if the session entered `closing` or `closed` after reservation (in any order when multiple apply). On success it accepts immediately in A4b order and releases any excess bytes; on error it releases the full reservation, in either case re-evaluating waiters immediately (A4a).
+- **Closing.** Entering `closed` or `failed` (A8a, A8b, or A8c) zeroes `unacked_bytes` and releases all held permits; subsequent permit drops are no-ops, and `close()` and `flush()` never wait on unsubmitted permits.
+- **`permit.submit()`.** `permit.submit()` validates the payload against A2, the reservation bound, and (on `Producer`) A5 sequence-number overflow, and fails with `SessionClosedError` if the session entered `closing`, `closed`, or `failed` after reservation (in any order when multiple apply). On success it accepts immediately in A4b order and releases any excess bytes; on error it releases the full reservation, in either case re-evaluating waiters immediately (A4a).
+
+### Append session state
+
+`state()` (A9) returns an atomic snapshot of `AppendSession` or `Producer` state in each language's idiom (`ReadSession`, R7, keeps flat accessors because it is single-consumer per R6c):
+
+| Language | `state()` snapshot (A9) |
+|---|---|
+| Python | `state()` returning a frozen dataclass (`AppendSessionState` / `ProducerState`) with `status` (`"open" \| "closing" \| "closed" \| "failed"`), `failure: S2Error \| None` (present iff `status == "failed"`), `unacked_bytes`, `unacked_batches` / `unacked_records`, `acked_batches` / `acked_records`, and `last_ack` |
+| TypeScript | `state()` returning an object combining `{ unackedBytes, unackedBatches / unackedRecords, ackedBatches / ackedRecords, lastAck }` with a discriminated union `({ status: "open" \| "closing" \| "closed"; failure: undefined } \| { status: "failed"; failure: S2Error })` |
+| Go | `State()` returning a value struct (`AppendSessionState` / `ProducerState`) with `Status` (`Open`, `Closing`, `Closed`, `Failed`), `Failure error` (non-nil iff `Status == Failed`), `UnackedBytes`, `UnackedBatches` / `UnackedRecords`, `AckedBatches` / `AckedRecords`, and `LastAck` |
+| Rust | `state(&self)` returning `AppendSessionState` / `ProducerState` (`#[non_exhaustive]`) with `status: AppendSessionStatus` (`Open`, `Closing`, `Closed`, `Failed(AppendError)`), `unacked_bytes`, `unacked_batches` / `unacked_records`, `acked_batches` / `acked_records`, and `last_ack` |
 
 ### Batching
 
