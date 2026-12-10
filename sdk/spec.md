@@ -233,21 +233,22 @@ This chapter covers unary `append()`, `AppendSession` (batch-oriented), `Produce
    - **a. Caller-initiated close (`close()`).** Transitions `open` → `closing`, stops accepting new work (A4c), immediately submits any `Producer` partial batch, and waits for all accepted work to settle. If nothing is pending when `close()` is called, it closes cleanly immediately; otherwise, the final ack's A9 update, its ticket settlement, and the clean close apply atomically with respect to concurrent abort. The session ends its current attempt (T10) and `close()` returns—or fails with the session's failure; every completing `close()` returns the same result.
    - **b. Terminal failure.** A final error closes the session immediately (even during `closing`), settles pending batches per A6, and propagates immediately from a `Producer`'s owned `AppendSession` (canceling `linger` and settling lingering records with `SessionClosedError`).
    - **c. Abort.** Client `close()` (C12) or a language abort trigger (see [Languages](#ending-a-session)) closes the session immediately (even during `closing`) and settles pending batches per A6 before `close()` completes; when it fails with `AbortedError`, the error carries the trigger as cause where supported.
-9. **State.** Sessions expose five non-blocking, concurrently safe (C11) accessors (for Rust permits, see [Languages](#accepting-a-record-or-batch)). Each reflects an event before that event's `submit()` returns or rejects, or before affected tickets, `flush()`, or `close()` settle—with `is_open` becoming `false` when `close()` enters `closing`, and `unacked_*` reaching `0` before pending tickets and `close()` settle on abort (A8c):
+9. **State.** Sessions expose six non-blocking, concurrently safe (C11) accessors (for Rust permits, see [Languages](#accepting-a-record-or-batch)). Each reflects an event before that event's `submit()` returns or rejects, or before affected tickets, `flush()`, or `close()` settle—with `is_open` becoming `false` when `close()` enters `closing`, and `unacked_*` reaching `0` and `failure` reflecting any failure before pending tickets, `flush()`, and `close()` settle on failure or abort (A8b, A8c):
 
-   | Event | `is_open` | `unacked_bytes` | `unacked_batches` / `unacked_records` | `acked_batches` / `acked_records` | `last_ack` |
-   |---|---|---|---|---|---|
-   | Opened | `true` | `0` | `0` | `0` | unknown |
-   | Accepted (`submit()`) | unchanged | `+bytes` | `+1` / `+1` | unchanged | unchanged |
-   | Valid ack (A1) | unchanged | `−batch_bytes` | `−1` / `−batch_records` | `+1` / `+batch_records` | this ack |
-   | `close()` called (A8a) | `false` | unchanged | unchanged | unchanged | unchanged |
-   | Closed (A8a, A8b, or A8c) | `false` | `0` | `0` | unchanged | unchanged |
+   | Event | `is_open` | `unacked_bytes` | `unacked_batches` / `unacked_records` | `acked_batches` / `acked_records` | `last_ack` | `failure` |
+   |---|---|---|---|---|---|---|
+   | Opened | `true` | `0` | `0` | `0` | unknown | none |
+   | Accepted (`submit()`) | unchanged | `+bytes` | `+1` / `+1` | unchanged | unchanged | unchanged |
+   | Valid ack (A1) | unchanged | `−batch_bytes` | `−1` / `−batch_records` | `+1` / `+batch_records` | this ack | unchanged |
+   | `close()` called (A8a) | `false` | unchanged | unchanged | unchanged | unchanged | unchanged |
+   | Closed (A8a, A8b, or A8c) | `false` | `0` | `0` | unchanged | unchanged | session's failure (A8), or none |
 
    - **a. `unacked_bytes`.** Metered bytes held against `max_unacked_bytes` (A4a), including lingering `Producer` records until the session closes.
    - **b. `unacked_batches` (`AppendSession`) and `unacked_records` (`Producer`).** Accepted batches or records currently pending.
    - **c. `acked_batches` (`AppendSession`) and `acked_records` (`Producer`).** Cumulative durably acknowledged batches or records, retained after close.
    - **d. `last_ack`.** Most recent durably acknowledged `AppendAck` (unknown before the first ack), retained after close.
    - **e. `is_open`.** True while the session is `open` (accepting new work); false once `closing` or `closed` (A8).
+   - **f. `failure`.** The session's failure (A8)—matching what `close()` fails with and what `SessionClosedError.failure` exposes (E6)—or none while `open`, while `closing`, or after a clean close or clean abort. Retained after close.
 
 **Example.** Batches A, B, and C are accepted in order; unless noted, A and B were sent and C was not. The last error is final. "closed" is `SessionClosedError`, `412` is from E2a, "aborted" is `AbortedError`, and `Indefinite(x)` is `IndefiniteAppendError` wrapping `x`:
 

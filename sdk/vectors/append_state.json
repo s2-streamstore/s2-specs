@@ -5,9 +5,9 @@
       "name": "open append session sends no request and closes cleanly",
       "mode": "session",
       "steps": [
-        {"op": "check", "expect": {"is_open": true, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 0, "last_ack": null}},
+        {"op": "check", "expect": {"is_open": true, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 0, "last_ack": null, "failure": null}},
         {"op": "close", "id": "c1", "expect": "ok"},
-        {"op": "check", "expect": {"is_open": false, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 0, "last_ack": null}}
+        {"op": "check", "expect": {"is_open": false, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 0, "last_ack": null, "failure": null}}
       ]
     },
     {
@@ -15,9 +15,9 @@
       "name": "open producer sends no request and closes cleanly",
       "mode": "producer",
       "steps": [
-        {"op": "check", "expect": {"is_open": true, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 0, "last_ack": null}},
+        {"op": "check", "expect": {"is_open": true, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 0, "last_ack": null, "failure": null}},
         {"op": "close", "id": "c1", "expect": "ok"},
-        {"op": "check", "expect": {"is_open": false, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 0, "last_ack": null}}
+        {"op": "check", "expect": {"is_open": false, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 0, "last_ack": null, "failure": null}}
       ]
     },
     {
@@ -158,7 +158,7 @@
         {"op": "await", "id": "b1", "expect": {"ack": {"start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}}}},
         {"op": "send_malformed_frame"},
         {"op": "expect_attempt_closed"},
-        {"op": "close", "id": "c1", "expect": {"error": {"type": "ProtocolError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "ProtocolError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 1, "last_ack": {"start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}}}}
+        {"op": "close", "id": "c1", "expect": {"error": {"type": "ProtocolError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "ProtocolError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 1, "last_ack": {"start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}}, "failure": {"type": "ProtocolError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "ProtocolError"}}}
       ]
     },
     {
@@ -189,7 +189,7 @@
         {"op": "await", "id": "b1", "expect": {"ack": {"start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}}}},
         {"op": "send_ack", "start": {"seq_num": "1", "timestamp": "101"}, "end": {"seq_num": "2", "timestamp": "101"}, "tail": {"seq_num": "2", "timestamp": "101"}},
         {"op": "expect_attempt_closed"},
-        {"op": "close", "id": "c1", "expect": {"error": {"type": "ProtocolError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "ProtocolError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 1, "last_ack": {"start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}}}}
+        {"op": "close", "id": "c1", "expect": {"error": {"type": "ProtocolError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "ProtocolError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 1, "last_ack": {"start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}}, "failure": {"type": "ProtocolError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "ProtocolError"}}}
       ]
     },
     {
@@ -206,7 +206,7 @@
         {"op": "await", "id": "r0", "expect": {"record_ack": {"seq_num": "0", "batch": {"start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}}}}},
         {"op": "send_ack", "start": {"seq_num": "1", "timestamp": "101"}, "end": {"seq_num": "2", "timestamp": "101"}, "tail": {"seq_num": "2", "timestamp": "101"}},
         {"op": "expect_attempt_closed"},
-        {"op": "close", "id": "c1", "expect": {"error": {"type": "ProtocolError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "ProtocolError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 1, "last_ack": {"start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}}}}
+        {"op": "close", "id": "c1", "expect": {"error": {"type": "ProtocolError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "ProtocolError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 1, "last_ack": {"start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}}, "failure": {"type": "ProtocolError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "ProtocolError"}}}
       ]
     },
     {
@@ -235,7 +235,7 @@
         {"op": "submit", "id": "b2", "records": [{"body_len": 0}], "expect": "accepted"},
         {"op": "expect_send", "record_count": 1},
         {"op": "send_ack", "start": {"seq_num": "1", "timestamp": "200"}, "end": {"seq_num": "2", "timestamp": "200"}, "tail": {"seq_num": "2", "timestamp": "200"}},
-        {"op": "await", "id": "b2", "expect": {"error": {"type": "ProtocolError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "ProtocolError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 1, "last_ack": {"start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "50", "timestamp": "200"}}}},
+        {"op": "await", "id": "b2", "expect": {"error": {"type": "ProtocolError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "ProtocolError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 1, "last_ack": {"start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "50", "timestamp": "200"}}, "failure": {"type": "ProtocolError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "ProtocolError"}}},
         {"op": "close", "id": "c1", "expect": {"error": {"type": "ProtocolError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "ProtocolError"}}}
       ]
     },
@@ -403,7 +403,7 @@
         {"op": "expect_send", "record_count": 1},
         {"op": "submit", "id": "b2", "records": [{"body_len": 600000}], "expect": "pending"},
         {"op": "close", "id": "c1", "pending": true},
-        {"op": "await", "id": "b2", "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": null, "root_cause": "SessionClosedError"}}, "state": {"is_open": false, "unacked_bytes": 600008, "unacked_batches": 1, "acked_batches": 0, "last_ack": null}},
+        {"op": "await", "id": "b2", "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": null, "root_cause": "SessionClosedError"}}, "state": {"is_open": false, "unacked_bytes": 600008, "unacked_batches": 1, "acked_batches": 0, "last_ack": null, "failure": null}},
         {"op": "send_ack", "start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}},
         {"op": "await", "id": "b1", "expect": {"ack": {"start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}}}},
         {"op": "await", "id": "c1", "expect": "ok"}
@@ -528,7 +528,7 @@
         {"op": "expect_send", "record_count": 1, "match_seq_num": "0"},
         {"op": "expect_send", "record_count": 1, "match_seq_num": "1"},
         {"op": "send_error", "status": 412, "assignable_seq_num": "2"},
-        {"op": "await", "id": "a", "expect": {"error": {"type": "IndefiniteAppendError", "has_no_side_effects": false, "is_retryable": false, "final_attempt_error": {"type": "SeqNumMismatchError", "status": 412, "assignable_seq_num": "2"}, "root_cause": "SeqNumMismatchError"}}},
+        {"op": "await", "id": "a", "expect": {"error": {"type": "IndefiniteAppendError", "has_no_side_effects": false, "is_retryable": false, "final_attempt_error": {"type": "SeqNumMismatchError", "status": 412, "assignable_seq_num": "2"}, "root_cause": "SeqNumMismatchError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 0, "last_ack": null, "failure": {"type": "IndefiniteAppendError", "has_no_side_effects": false, "is_retryable": false, "final_attempt_error": {"type": "SeqNumMismatchError", "status": 412, "assignable_seq_num": "2"}, "root_cause": "SeqNumMismatchError"}}},
         {"op": "await", "id": "b", "expect": {"error": {"type": "IndefiniteAppendError", "has_no_side_effects": false, "is_retryable": false, "final_attempt_error": {"type": "SeqNumMismatchError", "status": 412, "assignable_seq_num": "2"}, "root_cause": "SeqNumMismatchError"}}},
         {"op": "submit", "id": "c", "records": [{"body_len": 0}], "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": {"type": "IndefiniteAppendError", "final_attempt_error": {"type": "SeqNumMismatchError", "status": 412}}, "root_cause": "SeqNumMismatchError"}}},
         {"op": "close", "id": "c1", "expect": {"error": {"type": "IndefiniteAppendError", "has_no_side_effects": false, "is_retryable": false, "final_attempt_error": {"type": "SeqNumMismatchError", "status": 412, "assignable_seq_num": "2"}, "root_cause": "SeqNumMismatchError"}}}
@@ -589,7 +589,7 @@
         {"op": "expect_send", "record_count": 1},
         {"op": "expect_send", "record_count": 1},
         {"op": "abort"},
-        {"op": "await", "id": "a", "expect": {"error": {"type": "AbortedError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "AbortedError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 0, "last_ack": null}},
+        {"op": "await", "id": "a", "expect": {"error": {"type": "AbortedError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "AbortedError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 0, "last_ack": null, "failure": {"type": "AbortedError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "AbortedError"}}},
         {"op": "await", "id": "b", "expect": {"error": {"type": "AbortedError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "AbortedError"}}},
         {"op": "close", "id": "c1", "expect": {"error": {"type": "AbortedError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "AbortedError"}}}
       ]
@@ -605,10 +605,10 @@
         {"op": "expect_request", "attempt": 1},
         {"op": "expect_send", "record_count": 1, "match_seq_num": "0"},
         {"op": "submit", "id": "r1", "body_len": 2, "expect": "accepted"},
-        {"op": "check", "expect": {"is_open": true, "unacked_bytes": 20, "unacked_records": 2, "acked_records": 0, "last_ack": null}},
+        {"op": "check", "expect": {"is_open": true, "unacked_bytes": 20, "unacked_records": 2, "acked_records": 0, "last_ack": null, "failure": null}},
         {"op": "send_error", "status": 412, "assignable_seq_num": "9"},
         {"op": "await", "id": "r0", "expect": {"error": {"type": "SeqNumMismatchError", "status": 412, "assignable_seq_num": "9", "has_no_side_effects": true, "is_retryable": false, "root_cause": "SeqNumMismatchError"}}},
-        {"op": "await", "id": "r1", "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": {"type": "SeqNumMismatchError", "status": 412}, "root_cause": "SeqNumMismatchError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 0, "last_ack": null}},
+        {"op": "await", "id": "r1", "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": {"type": "SeqNumMismatchError", "status": 412}, "root_cause": "SeqNumMismatchError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 0, "last_ack": null, "failure": {"type": "SeqNumMismatchError", "status": 412, "assignable_seq_num": "9", "has_no_side_effects": true, "is_retryable": false, "root_cause": "SeqNumMismatchError"}}},
         {"op": "await", "id": "f0", "expect": {"error": {"type": "SeqNumMismatchError", "status": 412, "root_cause": "SeqNumMismatchError"}}},
         {"op": "close", "id": "c1", "expect": {"error": {"type": "SeqNumMismatchError", "status": 412, "root_cause": "SeqNumMismatchError"}}}
       ]
@@ -624,7 +624,7 @@
         {"op": "expect_send", "record_count": 1},
         {"op": "submit", "id": "r1", "body_len": 2, "expect": "accepted"},
         {"op": "abort"},
-        {"op": "await", "id": "r0", "expect": {"error": {"type": "AbortedError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "AbortedError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 0, "last_ack": null}},
+        {"op": "await", "id": "r0", "expect": {"error": {"type": "AbortedError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "AbortedError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 0, "last_ack": null, "failure": {"type": "AbortedError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "AbortedError"}}},
         {"op": "await", "id": "r1", "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": {"type": "AbortedError"}, "root_cause": "AbortedError"}}},
         {"op": "await", "id": "f0", "expect": {"error": {"type": "AbortedError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "AbortedError"}}},
         {"op": "close", "id": "c1", "expect": {"error": {"type": "AbortedError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "AbortedError"}}}
@@ -638,7 +638,7 @@
         {"op": "submit", "id": "r0", "body_len": 2, "expect": "accepted"},
         {"op": "check", "expect": {"is_open": true, "unacked_bytes": 10, "unacked_records": 1, "acked_records": 0, "last_ack": null}},
         {"op": "abort"},
-        {"op": "await", "id": "r0", "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": {"type": "AbortedError"}, "root_cause": "AbortedError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 0, "last_ack": null}},
+        {"op": "await", "id": "r0", "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": {"type": "AbortedError"}, "root_cause": "AbortedError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 0, "last_ack": null, "failure": {"type": "AbortedError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "AbortedError"}}},
         {"op": "close", "id": "c1", "expect": {"error": {"type": "AbortedError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "AbortedError"}}}
       ]
     },
@@ -648,7 +648,7 @@
       "mode": "session",
       "steps": [
         {"op": "abort"},
-        {"op": "close", "id": "c1", "expect": "ok"},
+        {"op": "close", "id": "c1", "expect": "ok", "state": {"is_open": false, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 0, "last_ack": null, "failure": null}},
         {"op": "submit", "id": "b1", "records": [{"body_len": 0}], "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": null, "root_cause": "SessionClosedError"}}}
       ]
     },
@@ -677,7 +677,7 @@
         {"op": "expect_request", "attempt": 1},
         {"op": "expect_send", "record_count": 1},
         {"op": "client_close"},
-        {"op": "await", "id": "b1", "expect": {"error": {"type": "AbortedError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "AbortedError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 0, "last_ack": null}},
+        {"op": "await", "id": "b1", "expect": {"error": {"type": "AbortedError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "AbortedError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 0, "last_ack": null, "failure": {"type": "AbortedError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "AbortedError"}}},
         {"op": "close", "id": "c1", "expect": {"error": {"type": "AbortedError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "AbortedError"}}},
         {"op": "submit", "id": "b2", "records": [{"body_len": 0}], "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": {"type": "AbortedError"}, "root_cause": "AbortedError"}}}
       ]
@@ -690,7 +690,7 @@
         {"op": "submit", "id": "r0", "body_len": 2, "expect": "accepted"},
         {"op": "check", "expect": {"is_open": true, "unacked_bytes": 10, "unacked_records": 1, "acked_records": 0, "last_ack": null}},
         {"op": "client_close"},
-        {"op": "await", "id": "r0", "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": {"type": "AbortedError"}, "root_cause": "AbortedError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 0, "last_ack": null}},
+        {"op": "await", "id": "r0", "expect": {"error": {"type": "SessionClosedError", "has_no_side_effects": true, "is_retryable": false, "failure": {"type": "AbortedError"}, "root_cause": "AbortedError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 0, "last_ack": null, "failure": {"type": "AbortedError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "AbortedError"}}},
         {"op": "close", "id": "c1", "expect": {"error": {"type": "AbortedError", "has_no_side_effects": false, "is_retryable": false, "root_cause": "AbortedError"}}}
       ]
     },
@@ -932,8 +932,9 @@
         {"op": "expect_request", "attempt": 1},
         {"op": "expect_send", "record_count": 1, "match_seq_num": "5"},
         {"op": "send_error", "status": 412, "assignable_seq_num": "0"},
-        {"op": "close", "id": "c1", "expect": {"error": {"type": "SeqNumMismatchError", "status": 412, "root_cause": "SeqNumMismatchError"}}},
-        {"op": "flush", "id": "f1", "expect": {"error": {"type": "SeqNumMismatchError", "status": 412, "root_cause": "SeqNumMismatchError"}}}
+        {"op": "close", "id": "c1", "expect": {"error": {"type": "SeqNumMismatchError", "status": 412, "root_cause": "SeqNumMismatchError"}}, "state": {"is_open": false, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 0, "last_ack": null, "failure": {"type": "SeqNumMismatchError", "status": 412, "assignable_seq_num": "0", "has_no_side_effects": true, "is_retryable": false, "root_cause": "SeqNumMismatchError"}}},
+        {"op": "flush", "id": "f1", "expect": {"error": {"type": "SeqNumMismatchError", "status": 412, "root_cause": "SeqNumMismatchError"}}},
+        {"op": "check", "expect": {"is_open": false, "unacked_bytes": 0, "unacked_batches": 0, "acked_batches": 0, "last_ack": null, "failure": {"type": "SeqNumMismatchError", "status": 412, "assignable_seq_num": "0", "has_no_side_effects": true, "is_retryable": false, "root_cause": "SeqNumMismatchError"}}}
       ]
     },
     {
@@ -951,7 +952,7 @@
         {"op": "await", "id": "c1", "expect": "ok"},
         {"op": "close", "id": "c2", "expect": "ok"},
         {"op": "flush", "id": "f1", "expect": "ok"},
-        {"op": "check", "expect": {"is_open": false, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 1, "last_ack": {"start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}}}}
+        {"op": "check", "expect": {"is_open": false, "unacked_bytes": 0, "unacked_records": 0, "acked_records": 1, "last_ack": {"start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}}, "failure": null}}
       ]
     }
   ]
