@@ -1,0 +1,41 @@
+{
+  "cases": [
+    {
+      "rule": "A5b",
+      "name": "stopping after a linger flush leaves later input unconsumed",
+      "options": {"linger_ms": 5},
+      "steps": [
+        {"op": "offer", "body_hex": "41"},
+        {"op": "expect_batch", "bodies_hex": ["41"]},
+        {"op": "stop"},
+        {"op": "offer", "body_hex": "42", "expect": "unconsumed"}
+      ]
+    },
+    {
+      "rule": "A5b",
+      "name": "a paused pull batcher takes at most the record already requested",
+      "input": "pull",
+      "options": {"linger_ms": 5},
+      "steps": [
+        {"op": "offer", "body_hex": "41"},
+        {"op": "expect_batch", "bodies_hex": ["41"]},
+        {"op": "offer", "body_hex": "42"},
+        {"op": "offer", "body_hex": "43"},
+        {"op": "stop"},
+        {"op": "expect_source", "if_cancel_safe": ["42", "43"], "otherwise_one_of": [["42", "43"], ["43"]]}
+      ]
+    },
+    {
+      "rule": "A5b",
+      "name": "a batcher resumes with the next record after a linger flush",
+      "options": {"linger_ms": 5},
+      "steps": [
+        {"op": "offer", "body_hex": "41"},
+        {"op": "expect_batch", "bodies_hex": ["41"]},
+        {"op": "offer", "body_hex": "42"},
+        {"op": "expect_batch", "bodies_hex": ["42"]},
+        {"op": "stop"}
+      ]
+    }
+  ]
+}
