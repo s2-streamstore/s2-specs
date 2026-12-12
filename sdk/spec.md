@@ -527,6 +527,8 @@ In TypeScript, a `ReadSession` is a `ReadableStream` with `highWaterMark: 0` tha
 
 In TypeScript, `untilCaughtUp()` does not wrap `getReader()` or close/cancel the `ReadableStream`: attempting to iterate `untilCaughtUp()` while `session.locked` is `true` or another `untilCaughtUp()` iterator is active fails with `TypeError` (R6c), and ending or breaking out of `untilCaughtUp()` early (`break`, `return`, or `throw`) releases its active-iterator guard without canceling or closing the session (R8b).
 
+In Python, the batch view (R6a) is a separate `ReadBatchSession` opened with `read_batch_session()`: it takes the same options as `read_session()`, yields each non-empty `ReadBatch` whole, and has the same accessors, `until_caught_up()`, `next_event()`, and `close()`. A session yields either records or batches, never both, so a batch is never split.
+
 In Rust, `ReadSession` and `ReadBatchSession` are single-consumer (`&mut self` for iteration, `&self` for R7 accessors) with no separate state handle (R6c) and no `close()` method (only `Drop`, R9b).
 
 ### Event iteration
