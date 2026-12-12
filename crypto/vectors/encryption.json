@@ -1,0 +1,1448 @@
+{
+  "cases": [
+    {
+      "rule": "F1,F2,F4,F5,S2",
+      "name": "empty body and no headers",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "salt_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [],
+        "body_hex": ""
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "73322d656e63",
+              "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7631227d"
+            ]
+          ],
+          "body_hex": "0101010101010101010101010101010101010101010101010101010101010101175c3cdf7fd4017d3362af5b23f38b0d4eea1790480df220dacca18fa61f727f74859b7b38302167e33c427f290b2ef05c"
+        },
+        "metered_bytes": 141,
+        "decrypted": {
+          "kind": "record",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf",
+          "record": {
+            "headers": [],
+            "body_hex": ""
+          }
+        }
+      }
+    },
+    {
+      "rule": "F2,F4,F5,S2",
+      "name": "utf8 body no headers",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "salt_hex": "0202020202020202020202020202020202020202020202020202020202020202",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [],
+        "body_hex": "68656c6c6f20776f726c642066726f6d20733220653265"
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "73322d656e63",
+              "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7631227d"
+            ]
+          ],
+          "body_hex": "020202020202020202020202020202020202020202020202020202020202020250fb87ef5db388c46e6d2d8d82e862519d3af35ab39898ef0e861e247a56607cba31da8c4ea4630caca05299f3db3c0a930e1ee3064fda29d6e19a121c74c37a3c6ebc4c09873970"
+        },
+        "metered_bytes": 164,
+        "decrypted": {
+          "kind": "record",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf",
+          "record": {
+            "headers": [],
+            "body_hex": "68656c6c6f20776f726c642066726f6d20733220653265"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F2,F4,F5,S2",
+      "name": "binary body and encrypted headers",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "salt_hex": "0303030303030303030303030303030303030303030303030303030303030303",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [
+          [
+            "636f6e74656e742d74797065",
+            "6170706c69636174696f6e2f6f637465742d73747265616d"
+          ],
+          [
+            "ff00fe",
+            "000102ff"
+          ]
+        ],
+        "body_hex": "00010203fffe00807f"
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "73322d656e63",
+              "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7631227d"
+            ]
+          ],
+          "body_hex": "030303030303030303030303030303030303030303030303030303030303030306beccc8fb77065ca54c3124b1264ad62a386f4855c57828a90cdd560c8a1ff03db846d4ebca1905ca3789eb5eb61aceb342a52df1b236cda572f0405869dadf6681fdcc5bb02ff70b6d0cf2362ab0f5c6e0197047ba18aa9d266515a3340e6a48b610057308c54fd2"
+        },
+        "metered_bytes": 197,
+        "decrypted": {
+          "kind": "record",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf",
+          "record": {
+            "headers": [
+              [
+                "636f6e74656e742d74797065",
+                "6170706c69636174696f6e2f6f637465742d73747265616d"
+              ],
+              [
+                "ff00fe",
+                "000102ff"
+              ]
+            ],
+            "body_hex": "00010203fffe00807f"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F3,F4,S2",
+      "name": "inner user header named s2-enc does not collide with outer s2-enc",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "salt_hex": "0404040404040404040404040404040404040404040404040404040404040404",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [
+          [
+            "73322d656e63",
+            "63616c6c65722d6f776e65642d76616c7565"
+          ]
+        ],
+        "body_hex": "7061796c6f6164"
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "73322d656e63",
+              "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7631227d"
+            ]
+          ],
+          "body_hex": "0404040404040404040404040404040404040404040404040404040404040404b6fdcf82e1afebc0c5c0f344a88ec5887192c94f0a205ecaeef484aae54e97f7b724f2318caffbd889facec8321cb127c5c5509c5de6bfb008621170079cb4885fe6c7a1f62e409ab6f925bac2deaccf08b1"
+        },
+        "metered_bytes": 174,
+        "decrypted": {
+          "kind": "record",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf",
+          "record": {
+            "headers": [
+              [
+                "73322d656e63",
+                "63616c6c65722d6f776e65642d76616c7565"
+              ]
+            ],
+            "body_hex": "7061796c6f6164"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F3,F4,F5,S2",
+      "name": "passthrough header interleaved with encrypted headers restores passthrough first",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "key_id": "key-2026-v2",
+      "key_hex": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10",
+      "salt_hex": "0505050505050505050505050505050505050505050505050505050505050505",
+      "passthrough_headers": [
+        "74726163652d6964"
+      ],
+      "plaintext": {
+        "headers": [
+          [
+            "7365637265742d6669727374",
+            "6f6e65"
+          ],
+          [
+            "74726163652d6964",
+            "74722d393938383737"
+          ],
+          [
+            "7365637265742d7365636f6e64",
+            "74776f"
+          ]
+        ],
+        "body_hex": "73656e736974697665206576656e74"
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "73322d656e63",
+              "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7632227d"
+            ],
+            [
+              "74726163652d6964",
+              "74722d393938383737"
+            ]
+          ],
+          "body_hex": "05050505050505050505050505050505050505050505050505050505050505054b4e4468e6954754edab4a7ebcbf6ace6b6b52778d239d2bfdb14834fadccc04ace12fc95e80a41cb191afba16c457db9cd77d6cd25fa8f307bccba01a395597bc3ff8c169c14d2a09135c46a34877bb3d0d5a0c52a34dcc2aea210362c9efd00007a2"
+        },
+        "metered_bytes": 210,
+        "decrypted": {
+          "kind": "record",
+          "key_id": "key-2026-v2",
+          "algorithm": "a256gcm-hkdf",
+          "record": {
+            "headers": [
+              [
+                "74726163652d6964",
+                "74722d393938383737"
+              ],
+              [
+                "7365637265742d6669727374",
+                "6f6e65"
+              ],
+              [
+                "7365637265742d7365636f6e64",
+                "74776f"
+              ]
+            ],
+            "body_hex": "73656e736974697665206576656e74"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F3,F4,S2",
+      "name": "repeated encrypted header names preserved in order",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "salt_hex": "0606060606060606060606060606060606060606060606060606060606060606",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [
+          [
+            "746167",
+            "61"
+          ],
+          [
+            "746167",
+            "62"
+          ]
+        ],
+        "body_hex": "78"
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "73322d656e63",
+              "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7631227d"
+            ]
+          ],
+          "body_hex": "06060606060606060606060606060606060606060606060606060606060606061a1d841c59327f94a47d2ca3cfec98a908944431048a63e87edc12ed9c68a838204a4a05218192bcb820dccec837c43248e7df5da1456b6aea359d357135"
+        },
+        "metered_bytes": 154,
+        "decrypted": {
+          "kind": "record",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf",
+          "record": {
+            "headers": [
+              [
+                "746167",
+                "61"
+              ],
+              [
+                "746167",
+                "62"
+              ]
+            ],
+            "body_hex": "78"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F2,K4,S2",
+      "name": "inline wrapped dek in s2-enc w field",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "key_id": "arn:aws:kms:us-east-1:123456789012:key/test-key",
+      "key_hex": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10",
+      "wrapped_dek_hex": "deadbeefcafebabe0102030405060708090a0b0c0d0e0f10",
+      "salt_hex": "0707070707070707070707070707070707070707070707070707070707070707",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [],
+        "body_hex": "6b6d7320656e76656c6f7065207061796c6f6164"
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "73322d656e63",
+              "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a2261726e3a6177733a6b6d733a75732d656173742d313a3132333435363738393031323a6b65792f746573742d6b6579222c2277223a223371322b3738722b7572344241674d454251594843416b4b4377774e44673851227d"
+            ]
+          ],
+          "body_hex": "07070707070707070707070707070707070707070707070707070707070707071dea705be3ff3bd5381366beaa8ac2f20dd23d7584c046910dcd93603daa74e3a3331e4b280704132803e2972eba9e78eb8b44c7ea81a8de16a2230250653e51b38b46ba23"
+        },
+        "metered_bytes": 236,
+        "decrypted": {
+          "kind": "record",
+          "key_id": "arn:aws:kms:us-east-1:123456789012:key/test-key",
+          "algorithm": "a256gcm-hkdf",
+          "record": {
+            "headers": [],
+            "body_hex": "6b6d7320656e76656c6f7065207061796c6f6164"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F5,S2",
+      "name": "aad_scope basin ignores stream name",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "basin",
+      "app_aad_hex": "",
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "salt_hex": "0808080808080808080808080808080808080808080808080808080808080808",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [],
+        "body_hex": "626173696e2073636f706564"
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "73322d656e63",
+              "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7631227d"
+            ]
+          ],
+          "body_hex": "0808080808080808080808080808080808080808080808080808080808080808147676dae2b2272efec530e8f361a736afebce2bd0397c315db3efcec5f914f27d330e1aa9ba6d7c0d88c43e527499b04d58647e2421f81ae16183e7f3"
+        },
+        "metered_bytes": 153,
+        "decrypted": {
+          "kind": "record",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf",
+          "record": {
+            "headers": [],
+            "body_hex": "626173696e2073636f706564"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F5,S2",
+      "name": "aad_scope global ignores basin and stream",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "global",
+      "app_aad_hex": "",
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "salt_hex": "0909090909090909090909090909090909090909090909090909090909090909",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [],
+        "body_hex": "676c6f62616c2073636f706564"
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "73322d656e63",
+              "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7631227d"
+            ]
+          ],
+          "body_hex": "09090909090909090909090909090909090909090909090909090909090909091db8617d5fac8e367c1d3269e6f4b609454062bf3d89950462e74aab57bcd867ec60aa8d8232c57ff7bf6f92a7a9aed6a044eb90373fd3a4bbbaf62017e5"
+        },
+        "metered_bytes": 154,
+        "decrypted": {
+          "kind": "record",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf",
+          "record": {
+            "headers": [],
+            "body_hex": "676c6f62616c2073636f706564"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F5,S2",
+      "name": "custom app_aad bound into encryption context",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "696e6361726e6174696f6e3a35353065383430302d653239622d343164342d613731362d343436363535343430303030",
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "salt_hex": "0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [],
+        "body_hex": "696e6361726e6174696f6e20626f756e64"
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "73322d656e63",
+              "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7631227d"
+            ]
+          ],
+          "body_hex": "0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a8496e4250cfe5d464385e9a1361e2b67d833564db28c71459e59e57d4ee7c761bb37d4493ee9396703e1d48de8ec10f313da5c4f20f92828da0d3d64f1e702b3641b"
+        },
+        "metered_bytes": 158,
+        "decrypted": {
+          "kind": "record",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf",
+          "record": {
+            "headers": [],
+            "body_hex": "696e6361726e6174696f6e20626f756e64"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F1",
+      "name": "fence command record passes through unmodified",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "salt_hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [
+          [
+            "",
+            "66656e6365"
+          ]
+        ],
+        "body_hex": "6d792d66656e63696e672d746f6b656e"
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "",
+              "66656e6365"
+            ]
+          ],
+          "body_hex": "6d792d66656e63696e672d746f6b656e"
+        },
+        "metered_bytes": 31,
+        "decrypted": {
+          "kind": "command",
+          "record": {
+            "headers": [
+              [
+                "",
+                "66656e6365"
+              ]
+            ],
+            "body_hex": "6d792d66656e63696e672d746f6b656e"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F1",
+      "name": "trim command record passes through unmodified",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "salt_hex": "0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [
+          [
+            "",
+            "7472696d"
+          ]
+        ],
+        "body_hex": "000000000000002a"
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "",
+              "7472696d"
+            ]
+          ],
+          "body_hex": "000000000000002a"
+        },
+        "metered_bytes": 22,
+        "decrypted": {
+          "kind": "command",
+          "record": {
+            "headers": [
+              [
+                "",
+                "7472696d"
+              ]
+            ],
+            "body_hex": "000000000000002a"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F2,F5,S2",
+      "name": "unknown json field in s2-enc is ignored while raw bytes are authenticated",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7631222c226675747572655f657874223a7b2278223a747275657d7d"
+          ]
+        ],
+        "body_hex": "111111111111111111111111111111111111111111111111111111111111111193c513158f7770e43800eff597aeafbeb7d414cfdc8c624a8e92980c6cb31f0012cab1c619e298a1b39d4946710c1ee1c23c36d229a7efa2d7cd66a9d88bff"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "record",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf",
+          "record": {
+            "headers": [],
+            "body_hex": "666f727761726420636f6d706174"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F2,F3,F5,S2",
+      "name": "s2-enc at non-zero outer header index decrypts cleanly",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "74726163652d6964",
+            "742d31"
+          ],
+          [
+            "73322d656e63",
+            "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7631227d"
+          ]
+        ],
+        "body_hex": "121212121212121212121212121212121212121212121212121212121212121205fef1fe00849a53301ea31460a8c2950708526b4d89b1b2fa5d680e36c4a1880506de20fb2c98108a931eaf50c3cad725a51d4a95a8b5e2196c60aba309bbf53d34986d3249"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "record",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf",
+          "record": {
+            "headers": [
+              [
+                "74726163652d6964",
+                "742d31"
+              ]
+            ],
+            "body_hex": "6e6f6e2d7a65726f2068656164657220696e646578"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F5,S2,R2",
+      "name": "wrong stream name fails authentication",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/other",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "key-2026-v2": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7632227d"
+          ],
+          [
+            "74726163652d6964",
+            "74722d393938383737"
+          ]
+        ],
+        "body_hex": "05050505050505050505050505050505050505050505050505050505050505054b4e4468e6954754edab4a7ebcbf6ace6b6b52778d239d2bfdb14834fadccc04ace12fc95e80a41cb191afba16c457db9cd77d6cd25fa8f307bccba01a395597bc3ff8c169c14d2a09135c46a34877bb3d0d5a0c52a34dcc2aea210362c9efd00007a2"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "AuthenticationFailed",
+          "key_id": "key-2026-v2",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "F5,S2,R2",
+      "name": "wrong basin name fails authentication",
+      "mode": "decrypt_only",
+      "basin": "other-basin",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "key-2026-v2": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7632227d"
+          ],
+          [
+            "74726163652d6964",
+            "74722d393938383737"
+          ]
+        ],
+        "body_hex": "05050505050505050505050505050505050505050505050505050505050505054b4e4468e6954754edab4a7ebcbf6ace6b6b52778d239d2bfdb14834fadccc04ace12fc95e80a41cb191afba16c457db9cd77d6cd25fa8f307bccba01a395597bc3ff8c169c14d2a09135c46a34877bb3d0d5a0c52a34dcc2aea210362c9efd00007a2"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "AuthenticationFailed",
+          "key_id": "key-2026-v2",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "F5,S2,R2",
+      "name": "mismatched app_aad fails authentication",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "77726f6e672d6170702d616164",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "key-2026-v2": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7632227d"
+          ],
+          [
+            "74726163652d6964",
+            "74722d393938383737"
+          ]
+        ],
+        "body_hex": "05050505050505050505050505050505050505050505050505050505050505054b4e4468e6954754edab4a7ebcbf6ace6b6b52778d239d2bfdb14834fadccc04ace12fc95e80a41cb191afba16c457db9cd77d6cd25fa8f307bccba01a395597bc3ff8c169c14d2a09135c46a34877bb3d0d5a0c52a34dcc2aea210362c9efd00007a2"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "AuthenticationFailed",
+          "key_id": "key-2026-v2",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "F3,F5,S2,R2",
+      "name": "tampered passthrough header fails authentication",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "key-2026-v2": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7632227d"
+          ],
+          [
+            "74726163652d6964",
+            "74722d54414d5045524544"
+          ]
+        ],
+        "body_hex": "05050505050505050505050505050505050505050505050505050505050505054b4e4468e6954754edab4a7ebcbf6ace6b6b52778d239d2bfdb14834fadccc04ace12fc95e80a41cb191afba16c457db9cd77d6cd25fa8f307bccba01a395597bc3ff8c169c14d2a09135c46a34877bb3d0d5a0c52a34dcc2aea210362c9efd00007a2"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "AuthenticationFailed",
+          "key_id": "key-2026-v2",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "F5,S2,R2",
+      "name": "reordered outer headers fail authentication",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "key-2026-v2": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "74726163652d6964",
+            "74722d393938383737"
+          ],
+          [
+            "73322d656e63",
+            "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7632227d"
+          ]
+        ],
+        "body_hex": "05050505050505050505050505050505050505050505050505050505050505054b4e4468e6954754edab4a7ebcbf6ace6b6b52778d239d2bfdb14834fadccc04ace12fc95e80a41cb191afba16c457db9cd77d6cd25fa8f307bccba01a395597bc3ff8c169c14d2a09135c46a34877bb3d0d5a0c52a34dcc2aea210362c9efd00007a2"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "AuthenticationFailed",
+          "key_id": "key-2026-v2",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "F2,S2,R2",
+      "name": "swapped kid fails key commitment check",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "key-2026-v2": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7631227d"
+          ],
+          [
+            "74726163652d6964",
+            "74722d393938383737"
+          ]
+        ],
+        "body_hex": "05050505050505050505050505050505050505050505050505050505050505054b4e4468e6954754edab4a7ebcbf6ace6b6b52778d239d2bfdb14834fadccc04ace12fc95e80a41cb191afba16c457db9cd77d6cd25fa8f307bccba01a395597bc3ff8c169c14d2a09135c46a34877bb3d0d5a0c52a34dcc2aea210362c9efd00007a2"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "AuthenticationFailed",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "S2,R2",
+      "name": "flipped commitment bit fails authentication",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "key-2026-v2": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7632227d"
+          ],
+          [
+            "74726163652d6964",
+            "74722d393938383737"
+          ]
+        ],
+        "body_hex": "05050505050505050505050505050505050505050505050505050505050505054a4e4468e6954754edab4a7ebcbf6ace6b6b52778d239d2bfdb14834fadccc04ace12fc95e80a41cb191afba16c457db9cd77d6cd25fa8f307bccba01a395597bc3ff8c169c14d2a09135c46a34877bb3d0d5a0c52a34dcc2aea210362c9efd00007a2"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "AuthenticationFailed",
+          "key_id": "key-2026-v2",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "S2,R2",
+      "name": "flipped ciphertext bit fails authentication",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "key-2026-v2": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7632227d"
+          ],
+          [
+            "74726163652d6964",
+            "74722d393938383737"
+          ]
+        ],
+        "body_hex": "05050505050505050505050505050505050505050505050505050505050505054b4e4468e6954754edab4a7ebcbf6ace6b6b52778d239d2bfdb14834fadccc04ade12fc95e80a41cb191afba16c457db9cd77d6cd25fa8f307bccba01a395597bc3ff8c169c14d2a09135c46a34877bb3d0d5a0c52a34dcc2aea210362c9efd00007a2"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "AuthenticationFailed",
+          "key_id": "key-2026-v2",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "S2,R2",
+      "name": "flipped tag bit fails authentication",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "key-2026-v2": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7632227d"
+          ],
+          [
+            "74726163652d6964",
+            "74722d393938383737"
+          ]
+        ],
+        "body_hex": "05050505050505050505050505050505050505050505050505050505050505054b4e4468e6954754edab4a7ebcbf6ace6b6b52778d239d2bfdb14834fadccc04ace12fc95e80a41cb191afba16c457db9cd77d6cd25fa8f307bccba01a395597bc3ff8c169c14d2a09135c46a34877bb3d0d5a0c52a34dcc2aea210362c9efd00007a3"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "AuthenticationFailed",
+          "key_id": "key-2026-v2",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "F2,R2,R3",
+      "name": "missing s2-enc header on non-command record returns Unencrypted",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "key-2026-v2": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "74726163652d6964",
+            "74722d31"
+          ]
+        ],
+        "body_hex": "666f7267656420706c61696e74657874"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Unencrypted",
+          "key_id": null,
+          "algorithm": null
+        }
+      }
+    },
+    {
+      "rule": "K2,R2",
+      "name": "missing key returns KeyNotFound (crypto-shredded)",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7632227d"
+          ],
+          [
+            "74726163652d6964",
+            "74722d393938383737"
+          ]
+        ],
+        "body_hex": "05050505050505050505050505050505050505050505050505050505050505054b4e4468e6954754edab4a7ebcbf6ace6b6b52778d239d2bfdb14834fadccc04ace12fc95e80a41cb191afba16c457db9cd77d6cd25fa8f307bccba01a395597bc3ff8c169c14d2a09135c46a34877bb3d0d5a0c52a34dcc2aea210362c9efd00007a2"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "KeyNotFound",
+          "key_id": "key-2026-v2",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "F2,R2",
+      "name": "unsupported version 2 returns UnsupportedVersion",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "key-2026-v2": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "7b2276223a322c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7632227d"
+          ]
+        ],
+        "body_hex": "05050505050505050505050505050505050505050505050505050505050505054b4e4468e6954754edab4a7ebcbf6ace6b6b52778d239d2bfdb14834fadccc04ace12fc95e80a41cb191afba16c457db9cd77d6cd25fa8f307bccba01a395597bc3ff8c169c14d2a09135c46a34877bb3d0d5a0c52a34dcc2aea210362c9efd00007a2"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "UnsupportedVersion",
+          "key_id": "key-2026-v2",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "F2,S1,R2",
+      "name": "unknown algorithm returns UnsupportedAlgorithm",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "key-2026-v2": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "7b2276223a312c2261223a226675747572652d70712d6b656d222c226b223a226b65792d323032362d7632227d"
+          ]
+        ],
+        "body_hex": "05050505050505050505050505050505050505050505050505050505050505054b4e4468e6954754edab4a7ebcbf6ace6b6b52778d239d2bfdb14834fadccc04ace12fc95e80a41cb191afba16c457db9cd77d6cd25fa8f307bccba01a395597bc3ff8c169c14d2a09135c46a34877bb3d0d5a0c52a34dcc2aea210362c9efd00007a2"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "UnsupportedAlgorithm",
+          "key_id": "key-2026-v2",
+          "algorithm": "future-pq-kem"
+        }
+      }
+    },
+    {
+      "rule": "F2,R2",
+      "name": "duplicate s2-enc header returns Malformed",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "key-2026-v2": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7632227d"
+          ],
+          [
+            "73322d656e63",
+            "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7632227d"
+          ]
+        ],
+        "body_hex": "05050505050505050505050505050505050505050505050505050505050505054b4e4468e6954754edab4a7ebcbf6ace6b6b52778d239d2bfdb14834fadccc04ace12fc95e80a41cb191afba16c457db9cd77d6cd25fa8f307bccba01a395597bc3ff8c169c14d2a09135c46a34877bb3d0d5a0c52a34dcc2aea210362c9efd00007a2"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Malformed",
+          "key_id": null,
+          "algorithm": null
+        }
+      }
+    },
+    {
+      "rule": "F2,R2",
+      "name": "invalid json in s2-enc returns Malformed",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "key-2026-v2": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "7b6e6f742d6a736f6e"
+          ]
+        ],
+        "body_hex": "05050505050505050505050505050505050505050505050505050505050505054b4e4468e6954754edab4a7ebcbf6ace6b6b52778d239d2bfdb14834fadccc04ace12fc95e80a41cb191afba16c457db9cd77d6cd25fa8f307bccba01a395597bc3ff8c169c14d2a09135c46a34877bb3d0d5a0c52a34dcc2aea210362c9efd00007a2"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Malformed",
+          "key_id": null,
+          "algorithm": null
+        }
+      }
+    },
+    {
+      "rule": "F2,R2",
+      "name": "non-integer version in s2-enc returns Malformed",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "key-2026-v2": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "7b2276223a2231222c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7632227d"
+          ]
+        ],
+        "body_hex": "05050505050505050505050505050505050505050505050505050505050505054b4e4468e6954754edab4a7ebcbf6ace6b6b52778d239d2bfdb14834fadccc04ace12fc95e80a41cb191afba16c457db9cd77d6cd25fa8f307bccba01a395597bc3ff8c169c14d2a09135c46a34877bb3d0d5a0c52a34dcc2aea210362c9efd00007a2"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Malformed",
+          "key_id": null,
+          "algorithm": null
+        }
+      }
+    },
+    {
+      "rule": "F2,R2",
+      "name": "empty kid in s2-enc returns Malformed",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "key-2026-v2": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a22227d"
+          ]
+        ],
+        "body_hex": "05050505050505050505050505050505050505050505050505050505050505054b4e4468e6954754edab4a7ebcbf6ace6b6b52778d239d2bfdb14834fadccc04ace12fc95e80a41cb191afba16c457db9cd77d6cd25fa8f307bccba01a395597bc3ff8c169c14d2a09135c46a34877bb3d0d5a0c52a34dcc2aea210362c9efd00007a2"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Malformed",
+          "key_id": null,
+          "algorithm": null
+        }
+      }
+    },
+    {
+      "rule": "F2,R2",
+      "name": "invalid base64 wrapped dek returns Malformed",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "key-2026-v2": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7632222c2277223a22212121227d"
+          ]
+        ],
+        "body_hex": "05050505050505050505050505050505050505050505050505050505050505054b4e4468e6954754edab4a7ebcbf6ace6b6b52778d239d2bfdb14834fadccc04ace12fc95e80a41cb191afba16c457db9cd77d6cd25fa8f307bccba01a395597bc3ff8c169c14d2a09135c46a34877bb3d0d5a0c52a34dcc2aea210362c9efd00007a2"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Malformed",
+          "key_id": null,
+          "algorithm": null
+        }
+      }
+    },
+    {
+      "rule": "F2,R2",
+      "name": "unpadded base64 wrapped dek returns Malformed",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "key-2026-v2": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7632222c2277223a2259574a6a5a41227d"
+          ]
+        ],
+        "body_hex": "05050505050505050505050505050505050505050505050505050505050505054b4e4468e6954754edab4a7ebcbf6ace6b6b52778d239d2bfdb14834fadccc04ace12fc95e80a41cb191afba16c457db9cd77d6cd25fa8f307bccba01a395597bc3ff8c169c14d2a09135c46a34877bb3d0d5a0c52a34dcc2aea210362c9efd00007a2"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Malformed",
+          "key_id": null,
+          "algorithm": null
+        }
+      }
+    },
+    {
+      "rule": "S2,R2",
+      "name": "truncated body under 80 bytes returns Malformed",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "key-2026-v2": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7632227d"
+          ]
+        ],
+        "body_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Malformed",
+          "key_id": "key-2026-v2",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "F4,R2",
+      "name": "authenticated payload with empty inner header name returns Malformed",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "key-2026-v2": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7631227d"
+          ]
+        ],
+        "body_hex": "13131313131313131313131313131313131313131313131313131313131313132223e4630b62f3b5577282b786e99d85119d061f6180379a34ce3eb657c395401b145736171dcf8943cfb72fc5b4d1a856610656"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Malformed",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "F4,R2",
+      "name": "authenticated payload with overlong varint returns Malformed",
+      "mode": "decrypt_only",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "aad_scope": "stream",
+      "app_aad_hex": "",
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "key-2026-v2": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "7b2276223a312c2261223a226132353667636d2d686b6466222c226b223a226b65792d323032362d7631227d"
+          ]
+        ],
+        "body_hex": "1414141414141414141414141414141414141414141414141414141414141414b4f07fe77c1b65418aaac4a8313d734468984cc9e10c860d0e5b72d5495a59d4101e949d0a6f007067e839f34b50d4e69a48a768"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Malformed",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "W2,E1",
+      "name": "plaintext body overflowing 1 MiB after encryption fails ValidationError",
+      "mode": "encrypt_error",
+      "algorithm": "a256gcm-hkdf",
+      "basin": "acme-prod",
+      "stream": "payments/events",
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "plaintext": {
+        "headers": [],
+        "body_len": 1048436
+      },
+      "expect": {
+        "error": "ValidationError"
+      }
+    },
+    {
+      "rule": "F3,E1",
+      "name": "configuring s2-enc as passthrough header fails ValidationError",
+      "mode": "config_error",
+      "config": {
+        "passthrough_headers": [
+          "73322d656e63"
+        ]
+      },
+      "expect": {
+        "error": "ValidationError"
+      }
+    },
+    {
+      "rule": "F3,E1",
+      "name": "configuring empty header name as passthrough fails ValidationError",
+      "mode": "config_error",
+      "config": {
+        "passthrough_headers": [
+          ""
+        ]
+      },
+      "expect": {
+        "error": "ValidationError"
+      }
+    },
+    {
+      "rule": "K3,E1",
+      "name": "static key with 16-byte key material fails ValidationError",
+      "mode": "config_error",
+      "static_key": {
+        "key_id": "k1",
+        "key_hex": "000102030405060708090a0b0c0d0e0f"
+      },
+      "expect": {
+        "error": "ValidationError"
+      }
+    },
+    {
+      "rule": "K3,E1",
+      "name": "static key with empty key_id fails ValidationError",
+      "mode": "config_error",
+      "static_key": {
+        "key_id": "",
+        "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "expect": {
+        "error": "ValidationError"
+      }
+    },
+    {
+      "rule": "K3,E1",
+      "name": "static key with 513-byte key_id fails ValidationError",
+      "mode": "config_error",
+      "static_key": {
+        "key_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "expect": {
+        "error": "ValidationError"
+      }
+    },
+    {
+      "rule": "K3,E1",
+      "name": "static key with unpadded base64 fails ValidationError",
+      "mode": "config_error",
+      "static_key": {
+        "key_id": "k1",
+        "key_base64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "expect": {
+        "error": "ValidationError"
+      }
+    },
+    {
+      "rule": "K3,E1",
+      "name": "keyring missing primary_key_id fails ValidationError",
+      "mode": "config_error",
+      "keyring": {
+        "primary_key_id": "missing",
+        "keys": {
+          "k1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        }
+      },
+      "expect": {
+        "error": "ValidationError"
+      }
+    }
+  ]
+}
