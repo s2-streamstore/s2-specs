@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package s2.crypto.v1;
+
+option java_multiple_files = true;
+option java_package = "s2.crypto.v1";
+
+// Algorithm suite identifier for client-side record encryption.
+enum Algorithm {
+  ALGORITHM_UNSPECIFIED = 0;
+  // AES-256-GCM with per-record HKDF-SHA256 key derivation and 32-byte key commitment.
+  ALGORITHM_A256GCM_HKDF = 1;
+}
+
+// Metadata stored as raw protobuf bytes in the outer `s2-enc` record header.
+message EncryptionHeader {
+  // Envelope format version. Must be 1 for Revision 1.
+  uint32 version = 1;
+  // Algorithm suite used to encrypt the record body.
+  Algorithm algorithm = 2;
+  // Non-empty UTF-8 key identifier (1 to 512 UTF-8 bytes).
+  string key_id = 3;
+  // Optional wrapped Data Encryption Key (1 to 8192 raw bytes when present).
+  optional bytes wrapped_dek = 4;
+}
+
+// Record header stored inside the encrypted inner record payload.
+message Header {
+  // Non-empty header name bytes.
+  bytes name = 1;
+  // Header value bytes.
+  bytes value = 2;
+}
+
+// Plaintext record headers and body serialized and encrypted as the ciphertext payload of an S2 record.
+message PlaintextRecord {
+  // Encrypted caller headers in caller order.
+  repeated Header headers = 1;
+  // Plaintext record body bytes.
+  bytes body = 2;
+}
