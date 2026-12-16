@@ -30,6 +30,7 @@
     {"code": "stream_not_found", "status": 404, "retryable": false, "side_effects": "none"},
     {"code": "transaction_conflict", "status": 409, "retryable": true, "side_effects": "none"},
     {"code": "unavailable", "status": 503, "retryable": true, "side_effects": "maybe"},
+    {"code": "unprocessed", "status": 503, "retryable": true, "side_effects": "none"},
     {"code": "upstream_timeout", "status": 504, "retryable": true, "side_effects": "maybe"}
   ]
 }
