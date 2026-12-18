@@ -12,8 +12,12 @@ Keep server/API contracts and SDK requirements cleanly separated so they cannot 
 - **`sdk/spec.md`:** Normative SDK requirements only; avoid restating server behavior or API defaults unless an SDK relies on them, and keep `## Server guarantees` to minimal invariants linked to their source.
 - **`sdk/rationale.md`:** Informative design reasoning, trade-offs, cross-SDK notes, and server-rollout context; never normative rules, permissions, or exceptions missing from `sdk/spec.md`.
 - **`sdk/vectors/`:** Shared cross-SDK conformance vectors (Python, TypeScript, Go, Rust) aligned with `sdk/spec.md`.
+- **`crypto/crypto.proto`:** Authoritative protobuf schema for client-side E2EE wire metadata (`EncryptionHeader`) and inner record framing (`PlaintextRecord`).
+- **`crypto/spec.md`:** Normative requirements for client-side cryptography and end-to-end record encryption (wire format, algorithm suites, key providers, and read/write semantics).
+- **`crypto/rationale.md`:** Informative design reasoning, threat model, and trade-offs for `crypto/spec.md`; never normative rules missing from `crypto/spec.md`.
+- **`crypto/vectors/`:** Shared cross-language client-side cryptography conformance vectors aligned with `crypto/spec.md`.
 
 ## Cross-Cutting Changes
 
 - Fix server edge cases in the authoritative server/API spec first, and update `sdk/spec.md` `## Server guarantees` only if an SDK-relied invariant changed.
-- Keep rule IDs in sync across `sdk/spec.md`, `sdk/rationale.md`, and `sdk/vectors/` (and never renumber or reuse finalized IDs).
+- Keep rule IDs in sync across `spec.md`, `rationale.md`, and `vectors/` in both `sdk/` and `crypto/` (and never renumber or reuse finalized IDs).
