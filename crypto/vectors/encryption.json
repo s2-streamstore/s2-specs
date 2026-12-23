@@ -1,0 +1,1618 @@
+{
+  "cases": [
+    {
+      "rule": "F1,F2,F4,F5,S2",
+      "name": "empty body and no headers",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "encryption_context": {},
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "salt_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [],
+        "body_hex": ""
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "73322d656e63",
+              "080110011a0b6b65792d323032362d7631"
+            ]
+          ],
+          "body_hex": "0101010101010101010101010101010101010101010101010101010101010101175c3cdf7fd4017d3362af5b23f38b0d4eea1790480df220dacca18fa61f727f15dc6e1bc52587cd808b1a99af62bbb6"
+        },
+        "metered_bytes": 113,
+        "decrypted": {
+          "kind": "record",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf",
+          "record": {
+            "headers": [],
+            "body_hex": ""
+          }
+        }
+      }
+    },
+    {
+      "rule": "F2,F4,F5,S2",
+      "name": "utf8 body no headers",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "encryption_context": {},
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "salt_hex": "0202020202020202020202020202020202020202020202020202020202020202",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [],
+        "body_hex": "68656c6c6f20776f726c642066726f6d2073322063727970746f"
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "73322d656e63",
+              "080110011a0b6b65792d323032362d7631"
+            ]
+          ],
+          "body_hex": "020202020202020202020202020202020202020202020202020202020202020250fb87ef5db388c46e6d2d8d82e862519d3af35ab39898ef0e861e247a56607ca843d7854ea72c5bb4bd4c91b79d281791434da2140a8b3eefc1cb44cbc38484c195df8da325f435ffac9a73"
+        },
+        "metered_bytes": 141,
+        "decrypted": {
+          "kind": "record",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf",
+          "record": {
+            "headers": [],
+            "body_hex": "68656c6c6f20776f726c642066726f6d2073322063727970746f"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F2,F4,F5,S2",
+      "name": "binary body and encrypted headers",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "encryption_context": {},
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "salt_hex": "0303030303030303030303030303030303030303030303030303030303030303",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [
+          [
+            "636f6e74656e742d74797065",
+            "6170706c69636174696f6e2f6f637465742d73747265616d"
+          ],
+          [
+            "ff00fe",
+            "000102ff"
+          ]
+        ],
+        "body_hex": "00010203fffe00807f"
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "73322d656e63",
+              "080110011a0b6b65792d323032362d7631"
+            ]
+          ],
+          "body_hex": "030303030303030303030303030303030303030303030303030303030303030306beccc8fb77065ca54c3124b1264ad62a386f4855c57828a90cdd560c8a1ff0359c2fb7e6d1121fdb7489bf5aaa72cad12aa834e2bf2bc7ab68b6405532d0c83f97fd934da530919500f8fd3c284d0a38f31f73b946e738eb2be61b36edd30efea8e2f7cdbe55a02702a50e3562e11b8bb6"
+        },
+        "metered_bytes": 179,
+        "decrypted": {
+          "kind": "record",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf",
+          "record": {
+            "headers": [
+              [
+                "636f6e74656e742d74797065",
+                "6170706c69636174696f6e2f6f637465742d73747265616d"
+              ],
+              [
+                "ff00fe",
+                "000102ff"
+              ]
+            ],
+            "body_hex": "00010203fffe00807f"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F3,F4,S2",
+      "name": "inner user header named s2-enc does not collide with outer s2-enc",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "encryption_context": {},
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "salt_hex": "0404040404040404040404040404040404040404040404040404040404040404",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [
+          [
+            "73322d656e63",
+            "63616c6c65722d6f776e65642d76616c7565"
+          ]
+        ],
+        "body_hex": "7061796c6f6164"
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "73322d656e63",
+              "080110011a0b6b65792d323032362d7631"
+            ]
+          ],
+          "body_hex": "0404040404040404040404040404040404040404040404040404040404040404b6fdcf82e1afebc0c5c0f344a88ec5887192c94f0a205ecaeef484aae54e97f7bc3e8b05d2f8b8def5fabdb63d18af66cfc013964ea5acb54961156c1380cae04ee39a636a50ee659c4f31ac088cbfa4ef74ce0b1933b1"
+        },
+        "metered_bytes": 152,
+        "decrypted": {
+          "kind": "record",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf",
+          "record": {
+            "headers": [
+              [
+                "73322d656e63",
+                "63616c6c65722d6f776e65642d76616c7565"
+              ]
+            ],
+            "body_hex": "7061796c6f6164"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F3,F4,F5,S2",
+      "name": "passthrough header interleaved with encrypted headers restores passthrough first",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "encryption_context": {},
+      "key_id": "key-2026-v2",
+      "key_hex": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10",
+      "salt_hex": "0505050505050505050505050505050505050505050505050505050505050505",
+      "passthrough_headers": [
+        "74726163652d6964"
+      ],
+      "plaintext": {
+        "headers": [
+          [
+            "7365637265742d6669727374",
+            "6f6e65"
+          ],
+          [
+            "74726163652d6964",
+            "74722d393938383737"
+          ],
+          [
+            "7365637265742d7365636f6e64",
+            "74776f"
+          ]
+        ],
+        "body_hex": "73656e736974697665206576656e74"
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "73322d656e63",
+              "080110011a0b6b65792d323032362d7632"
+            ],
+            [
+              "74726163652d6964",
+              "74722d393938383737"
+            ]
+          ],
+          "body_hex": "05050505050505050505050505050505050505050505050505050505050505054b4e4468e6954754edab4a7ebcbf6ace6b6b52778d239d2bfdb14834fadccc04a4fe56a04e97a21af983ebae0cc227c0e0b11f71d236ce9c7ee2dda60b334fdecc2eecc174c0315a14105a22c91b77a32b0a5a5bd0a4c0389e6e5e5ad82016344b6e77f7e557009c19e8960e"
+        },
+        "metered_bytes": 192,
+        "decrypted": {
+          "kind": "record",
+          "key_id": "key-2026-v2",
+          "algorithm": "a256gcm-hkdf",
+          "record": {
+            "headers": [
+              [
+                "74726163652d6964",
+                "74722d393938383737"
+              ],
+              [
+                "7365637265742d6669727374",
+                "6f6e65"
+              ],
+              [
+                "7365637265742d7365636f6e64",
+                "74776f"
+              ]
+            ],
+            "body_hex": "73656e736974697665206576656e74"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F3,F4,S2",
+      "name": "repeated encrypted header names preserved in order",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "encryption_context": {},
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "salt_hex": "0606060606060606060606060606060606060606060606060606060606060606",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [
+          [
+            "746167",
+            "61"
+          ],
+          [
+            "746167",
+            "62"
+          ]
+        ],
+        "body_hex": "78"
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "73322d656e63",
+              "080110011a0b6b65792d323032362d7631"
+            ]
+          ],
+          "body_hex": "06060606060606060606060606060606060606060606060606060606060606061a1d841c59327f94a47d2ca3cfec98a908944431048a63e87edc12ed9c68a8382841346732e194adcd20b1c7a04ccd251b979177484e66a74a0b85a808da656ced9958b51cd3ad"
+        },
+        "metered_bytes": 136,
+        "decrypted": {
+          "kind": "record",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf",
+          "record": {
+            "headers": [
+              [
+                "746167",
+                "61"
+              ],
+              [
+                "746167",
+                "62"
+              ]
+            ],
+            "body_hex": "78"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F2,K4,S2",
+      "name": "inline wrapped_dek in s2-enc protobuf field 4",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "encryption_context": {},
+      "key_id": "arn:aws:kms:us-east-1:123456789012:key/test-key",
+      "key_hex": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10",
+      "wrapped_dek_hex": "deadbeefcafebabe0102030405060708090a0b0c0d0e0f10",
+      "salt_hex": "0707070707070707070707070707070707070707070707070707070707070707",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [],
+        "body_hex": "6b6d7320656e76656c6f7065207061796c6f6164"
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "73322d656e63",
+              "080110011a2f61726e3a6177733a6b6d733a75732d656173742d313a3132333435363738393031323a6b65792f746573742d6b65792218deadbeefcafebabe0102030405060708090a0b0c0d0e0f10"
+            ]
+          ],
+          "body_hex": "07070707070707070707070707070707070707070707070707070707070707071dea705be3ff3bd5381366beaa8ac2f20dd23d7584c046910dcd93603daa74e3b14c18557b420f0b3b0ae1883bffce69f39e47c9efe82cc72d76426c90374f46b56ed7d558f8"
+        },
+        "metered_bytes": 197,
+        "decrypted": {
+          "kind": "record",
+          "key_id": "arn:aws:kms:us-east-1:123456789012:key/test-key",
+          "algorithm": "a256gcm-hkdf",
+          "record": {
+            "headers": [],
+            "body_hex": "6b6d7320656e76656c6f7065207061796c6f6164"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F5,S2",
+      "name": "encryption_context sorted by UTF-8 key bytes (including BMP vs supplementary plane)",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "encryption_context": {
+        "z-key": "last-ascii",
+        "a-key": "first-ascii",
+        "😀": "emoji-utf8-0xF0",
+        "": "pua-utf8-0xEE",
+        "stream": "tenant-a/events"
+      },
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "salt_hex": "0808080808080808080808080808080808080808080808080808080808080808",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [],
+        "body_hex": "636f6e7465787420626f756e64207061796c6f6164"
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "73322d656e63",
+              "080110011a0b6b65792d323032362d7631"
+            ]
+          ],
+          "body_hex": "0808080808080808080808080808080808080808080808080808080808080808147676dae2b2272efec530e8f361a736afebce2bd0397c315db3efcec5f914f26f440c06aea028771ac7d634430239ffc9b1969a8a80e028007aaa6c400ce15e829fb42f319aea"
+        },
+        "metered_bytes": 136,
+        "decrypted": {
+          "kind": "record",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf",
+          "record": {
+            "headers": [],
+            "body_hex": "636f6e7465787420626f756e64207061796c6f6164"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F1",
+      "name": "fence command record passes through unmodified",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "encryption_context": {},
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "salt_hex": "0909090909090909090909090909090909090909090909090909090909090909",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [
+          [
+            "",
+            "66656e6365"
+          ]
+        ],
+        "body_hex": "6d792d66656e63696e672d746f6b656e"
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "",
+              "66656e6365"
+            ]
+          ],
+          "body_hex": "6d792d66656e63696e672d746f6b656e"
+        },
+        "metered_bytes": 31,
+        "decrypted": {
+          "kind": "command",
+          "record": {
+            "headers": [
+              [
+                "",
+                "66656e6365"
+              ]
+            ],
+            "body_hex": "6d792d66656e63696e672d746f6b656e"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F1",
+      "name": "empty-token fence command record passes through unmodified",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "encryption_context": {},
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "salt_hex": "0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [
+          [
+            "",
+            "66656e6365"
+          ]
+        ],
+        "body_hex": ""
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "",
+              "66656e6365"
+            ]
+          ],
+          "body_hex": ""
+        },
+        "metered_bytes": 15,
+        "decrypted": {
+          "kind": "command",
+          "record": {
+            "headers": [
+              [
+                "",
+                "66656e6365"
+              ]
+            ],
+            "body_hex": ""
+          }
+        }
+      }
+    },
+    {
+      "rule": "F1",
+      "name": "trim command record passes through unmodified",
+      "mode": "roundtrip",
+      "algorithm": "a256gcm-hkdf",
+      "encryption_context": {},
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "salt_hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [
+          [
+            "",
+            "7472696d"
+          ]
+        ],
+        "body_hex": "000000000000002a"
+      },
+      "expect": {
+        "wire": {
+          "headers": [
+            [
+              "",
+              "7472696d"
+            ]
+          ],
+          "body_hex": "000000000000002a"
+        },
+        "metered_bytes": 22,
+        "decrypted": {
+          "kind": "command",
+          "record": {
+            "headers": [
+              [
+                "",
+                "7472696d"
+              ]
+            ],
+            "body_hex": "000000000000002a"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F2,F5,S2",
+      "name": "unknown proto3 field in s2-enc is ignored while raw bytes are authenticated",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110011a0b6b65792d323032362d763198062a"
+          ]
+        ],
+        "body_hex": "111111111111111111111111111111111111111111111111111111111111111193c513158f7770e43800eff597aeafbeb7d414cfdc8c624a8e92980c6cb31f0000b9b8db1cf48bb7f7de45446c1d0b8bd68002a35afcbfccbe665f8e013723a8c3cdbe9d1246cb"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "record",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf",
+          "record": {
+            "headers": [],
+            "body_hex": "666f727761726420636f6d70617420686561646572"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F4,S2",
+      "name": "unknown proto3 field in PlaintextRecord is ignored when version == 1",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110011a0b6b65792d323032362d7631"
+          ]
+        ],
+        "body_hex": "121212121212121212121212121212121212121212121212121212121212121205fef1fe00849a53301ea31460a8c2950708526b4d89b1b2fa5d680e36c4a188177cd721a4219c10819315a55cd7ced125a51d4095a2ef847058a33ebe9d18404f338c4709d0834b03b25f4e016befe354ca24f0"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "record",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf",
+          "record": {
+            "headers": [],
+            "body_hex": "666f727761726420636f6d70617420696e6e6572"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F1,R1,R2",
+      "name": "unrecognized future command record passes through on read",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "",
+            "6675747572655f636d64"
+          ]
+        ],
+        "body_hex": "01020304"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "command",
+          "record": {
+            "headers": [
+              [
+                "",
+                "6675747572655f636d64"
+              ]
+            ],
+            "body_hex": "01020304"
+          }
+        }
+      }
+    },
+    {
+      "rule": "F2,R2",
+      "name": "unencrypted non-command record fails with Unencrypted",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "636f6e74656e742d74797065",
+            "746578742f706c61696e"
+          ]
+        ],
+        "body_hex": "706c61696e74657874"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Unencrypted",
+          "key_id": null,
+          "algorithm": null
+        }
+      }
+    },
+    {
+      "rule": "F2,R2",
+      "name": "s2-enc at non-zero outer header index fails with Malformed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "74726163652d6964",
+            "742d31"
+          ],
+          [
+            "73322d656e63",
+            "080110011a0b6b65792d323032362d7631"
+          ]
+        ],
+        "body_hex": "13131313131313131313131313131313131313131313131313131313131313132223e4630b62f3b5577282b786e99d85119d061f6180379a34ce3eb657c39540081d342f7b92714c001d3584ce4292b1a2d9e07fcf1b72263dd157"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Malformed",
+          "key_id": null,
+          "algorithm": null
+        }
+      }
+    },
+    {
+      "rule": "F2,R2",
+      "name": "duplicate s2-enc outer headers fail with Malformed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110011a0b6b65792d323032362d7631"
+          ],
+          [
+            "73322d656e63",
+            "080110011a0b6b65792d323032362d7631"
+          ]
+        ],
+        "body_hex": "020202020202020202020202020202020202020202020202020202020202020250fb87ef5db388c46e6d2d8d82e862519d3af35ab39898ef0e861e247a56607ca843d7854ea72c5bb4bd4c91b79d281791434da2140a8b3eefc1cb44cbc38484c195df8da325f435ffac9a73"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Malformed",
+          "key_id": null,
+          "algorithm": null
+        }
+      }
+    },
+    {
+      "rule": "F2,R2",
+      "name": "truncated protobuf in s2-enc fails with Malformed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110011a056162"
+          ]
+        ],
+        "body_hex": "020202020202020202020202020202020202020202020202020202020202020250fb87ef5db388c46e6d2d8d82e862519d3af35ab39898ef0e861e247a56607ca843d7854ea72c5bb4bd4c91b79d281791434da2140a8b3eefc1cb44cbc38484c195df8da325f435ffac9a73"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Malformed",
+          "key_id": null,
+          "algorithm": null
+        }
+      }
+    },
+    {
+      "rule": "F2,R2",
+      "name": "invalid UTF-8 bytes in s2-enc key_id fail with Malformed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110011a056b6579fffe"
+          ]
+        ],
+        "body_hex": "020202020202020202020202020202020202020202020202020202020202020250fb87ef5db388c46e6d2d8d82e862519d3af35ab39898ef0e861e247a56607ca843d7854ea72c5bb4bd4c91b79d281791434da2140a8b3eefc1cb44cbc38484c195df8da325f435ffac9a73"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Malformed",
+          "key_id": null,
+          "algorithm": null
+        }
+      }
+    },
+    {
+      "rule": "F2,R2",
+      "name": "missing version in s2-enc fails with Malformed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "10011a0b6b65792d323032362d7631"
+          ]
+        ],
+        "body_hex": "020202020202020202020202020202020202020202020202020202020202020250fb87ef5db388c46e6d2d8d82e862519d3af35ab39898ef0e861e247a56607ca843d7854ea72c5bb4bd4c91b79d281791434da2140a8b3eefc1cb44cbc38484c195df8da325f435ffac9a73"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Malformed",
+          "key_id": null,
+          "algorithm": null
+        }
+      }
+    },
+    {
+      "rule": "F2,R2",
+      "name": "missing algorithm in s2-enc fails with Malformed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "08011a0b6b65792d323032362d7631"
+          ]
+        ],
+        "body_hex": "020202020202020202020202020202020202020202020202020202020202020250fb87ef5db388c46e6d2d8d82e862519d3af35ab39898ef0e861e247a56607ca843d7854ea72c5bb4bd4c91b79d281791434da2140a8b3eefc1cb44cbc38484c195df8da325f435ffac9a73"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Malformed",
+          "key_id": null,
+          "algorithm": null
+        }
+      }
+    },
+    {
+      "rule": "F2,R2",
+      "name": "empty key_id in s2-enc fails with Malformed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "08011001"
+          ]
+        ],
+        "body_hex": "020202020202020202020202020202020202020202020202020202020202020250fb87ef5db388c46e6d2d8d82e862519d3af35ab39898ef0e861e247a56607ca843d7854ea72c5bb4bd4c91b79d281791434da2140a8b3eefc1cb44cbc38484c195df8da325f435ffac9a73"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Malformed",
+          "key_id": null,
+          "algorithm": null
+        }
+      }
+    },
+    {
+      "rule": "F2,R2",
+      "name": "key_id over 512 bytes in s2-enc fails with Malformed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110011a81046b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b"
+          ]
+        ],
+        "body_hex": "020202020202020202020202020202020202020202020202020202020202020250fb87ef5db388c46e6d2d8d82e862519d3af35ab39898ef0e861e247a56607ca843d7854ea72c5bb4bd4c91b79d281791434da2140a8b3eefc1cb44cbc38484c195df8da325f435ffac9a73"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Malformed",
+          "key_id": null,
+          "algorithm": null
+        }
+      }
+    },
+    {
+      "rule": "F2,R2",
+      "name": "explicitly present empty wrapped_dek in s2-enc fails with Malformed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110011a0b6b65792d323032362d76312200"
+          ]
+        ],
+        "body_hex": "020202020202020202020202020202020202020202020202020202020202020250fb87ef5db388c46e6d2d8d82e862519d3af35ab39898ef0e861e247a56607ca843d7854ea72c5bb4bd4c91b79d281791434da2140a8b3eefc1cb44cbc38484c195df8da325f435ffac9a73"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Malformed",
+          "key_id": null,
+          "algorithm": null
+        }
+      }
+    },
+    {
+      "rule": "F2,R2",
+      "name": "wrapped_dek over 8192 bytes in s2-enc fails with Malformed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110011a0b6b65792d323032362d7631228140aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ]
+        ],
+        "body_hex": "020202020202020202020202020202020202020202020202020202020202020250fb87ef5db388c46e6d2d8d82e862519d3af35ab39898ef0e861e247a56607ca843d7854ea72c5bb4bd4c91b79d281791434da2140a8b3eefc1cb44cbc38484c195df8da325f435ffac9a73"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Malformed",
+          "key_id": null,
+          "algorithm": null
+        }
+      }
+    },
+    {
+      "rule": "F2,R2",
+      "name": "unsupported version 2 fails with UnsupportedVersion preserving metadata",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080210011a0b6b65792d323032362d7631"
+          ]
+        ],
+        "body_hex": "020202020202020202020202020202020202020202020202020202020202020250fb87ef5db388c46e6d2d8d82e862519d3af35ab39898ef0e861e247a56607ca843d7854ea72c5bb4bd4c91b79d281791434da2140a8b3eefc1cb44cbc38484c195df8da325f435ffac9a73"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "UnsupportedVersion",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "F2,R2",
+      "name": "unsupported version 2 without v1 fields still fails with UnsupportedVersion",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "0802520776322d64617461"
+          ]
+        ],
+        "body_hex": "020202020202020202020202020202020202020202020202020202020202020250fb87ef5db388c46e6d2d8d82e862519d3af35ab39898ef0e861e247a56607ca843d7854ea72c5bb4bd4c91b79d281791434da2140a8b3eefc1cb44cbc38484c195df8da325f435ffac9a73"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "UnsupportedVersion",
+          "key_id": null,
+          "algorithm": null
+        }
+      }
+    },
+    {
+      "rule": "F2,S1,R2",
+      "name": "unsupported algorithm enum 99 fails with UnsupportedAlgorithm",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110631a0b6b65792d323032362d7631"
+          ]
+        ],
+        "body_hex": "020202020202020202020202020202020202020202020202020202020202020250fb87ef5db388c46e6d2d8d82e862519d3af35ab39898ef0e861e247a56607ca843d7854ea72c5bb4bd4c91b79d281791434da2140a8b3eefc1cb44cbc38484c195df8da325f435ffac9a73"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "UnsupportedAlgorithm",
+          "key_id": "key-2026-v1",
+          "algorithm": "unknown(99)"
+        }
+      }
+    },
+    {
+      "rule": "K2,K3,R2",
+      "name": "unknown key_id fails with KeyNotFound",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "other-key": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110011a0b6b65792d323032362d7631"
+          ]
+        ],
+        "body_hex": "020202020202020202020202020202020202020202020202020202020202020250fb87ef5db388c46e6d2d8d82e862519d3af35ab39898ef0e861e247a56607ca843d7854ea72c5bb4bd4c91b79d281791434da2140a8b3eefc1cb44cbc38484c195df8da325f435ffac9a73"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "KeyNotFound",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "K2,K3,R2",
+      "name": "known raw key receiving wrapped_dek fails with AuthenticationFailed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "arn:aws:kms:us-east-1:123456789012:key/test-key": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110011a2f61726e3a6177733a6b6d733a75732d656173742d313a3132333435363738393031323a6b65792f746573742d6b65792218deadbeefcafebabe0102030405060708090a0b0c0d0e0f10"
+          ]
+        ],
+        "body_hex": "07070707070707070707070707070707070707070707070707070707070707071dea705be3ff3bd5381366beaa8ac2f20dd23d7584c046910dcd93603daa74e3b14c18557b420f0b3b0ae1883bffce69f39e47c9efe82cc72d76426c90374f46b56ed7d558f8"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "AuthenticationFailed",
+          "key_id": "arn:aws:kms:us-east-1:123456789012:key/test-key",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "K2,K4,R2",
+      "name": "corrupt wrapped_dek rejected by provider as InvalidWrappedKey fails with AuthenticationFailed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {},
+      "invalid_wrapped_deks": [
+        [
+          "arn:aws:kms:us-east-1:123456789012:key/test-key",
+          "deadbeefcafebabe0102030405060708090a0b0c0d0e0f10"
+        ]
+      ],
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110011a2f61726e3a6177733a6b6d733a75732d656173742d313a3132333435363738393031323a6b65792f746573742d6b65792218deadbeefcafebabe0102030405060708090a0b0c0d0e0f10"
+          ]
+        ],
+        "body_hex": "07070707070707070707070707070707070707070707070707070707070707071dea705be3ff3bd5381366beaa8ac2f20dd23d7584c046910dcd93603daa74e3b14c18557b420f0b3b0ae1883bffce69f39e47c9efe82cc72d76426c90374f46b56ed7d558f8"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "AuthenticationFailed",
+          "key_id": "arn:aws:kms:us-east-1:123456789012:key/test-key",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "S2,R2",
+      "name": "wrong key material fails key commitment with AuthenticationFailed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110011a0b6b65792d323032362d7631"
+          ]
+        ],
+        "body_hex": "020202020202020202020202020202020202020202020202020202020202020250fb87ef5db388c46e6d2d8d82e862519d3af35ab39898ef0e861e247a56607ca843d7854ea72c5bb4bd4c91b79d281791434da2140a8b3eefc1cb44cbc38484c195df8da325f435ffac9a73"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "AuthenticationFailed",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "S2,R2",
+      "name": "flipped bit in ciphertext fails with AuthenticationFailed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110011a0b6b65792d323032362d7631"
+          ]
+        ],
+        "body_hex": "020202020202020202020202020202020202020202020202020202020202020250fb87ef5db388c46e6d2d8d82e862519d3af35ab39898ef0e861e247a56607ca943d7854ea72c5bb4bd4c91b79d281791434da2140a8b3eefc1cb44cbc38484c195df8da325f435ffac9a73"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "AuthenticationFailed",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "S2,R2",
+      "name": "flipped bit in gcm tag fails with AuthenticationFailed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110011a0b6b65792d323032362d7631"
+          ]
+        ],
+        "body_hex": "020202020202020202020202020202020202020202020202020202020202020250fb87ef5db388c46e6d2d8d82e862519d3af35ab39898ef0e861e247a56607ca843d7854ea72c5bb4bd4c91b79d281791434da2140a8b3eefc1cb44cbc38484c195df8da325f435ffac9af3"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "AuthenticationFailed",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "S2,R2",
+      "name": "flipped bit in key commitment fails with AuthenticationFailed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110011a0b6b65792d323032362d7631"
+          ]
+        ],
+        "body_hex": "020202020202020202020202020202020202020202020202020202020202020251fb87ef5db388c46e6d2d8d82e862519d3af35ab39898ef0e861e247a56607ca843d7854ea72c5bb4bd4c91b79d281791434da2140a8b3eefc1cb44cbc38484c195df8da325f435ffac9a73"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "AuthenticationFailed",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "F3,F5,R2",
+      "name": "tampered passthrough header value fails with AuthenticationFailed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v2": "f0e1d2c3b4a5968778695a4b3c2d1e0f0102030405060708090a0b0c0d0e0f10"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110011a0b6b65792d323032362d7632"
+          ],
+          [
+            "74726163652d6964",
+            "74722d74616d7065726564"
+          ]
+        ],
+        "body_hex": "05050505050505050505050505050505050505050505050505050505050505054b4e4468e6954754edab4a7ebcbf6ace6b6b52778d239d2bfdb14834fadccc04a4fe56a04e97a21af983ebae0cc227c0e0b11f71d236ce9c7ee2dda60b334fdecc2eecc174c0315a14105a22c91b77a32b0a5a5bd0a4c0389e6e5e5ad82016344b6e77f7e557009c19e8960e"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "AuthenticationFailed",
+          "key_id": "key-2026-v2",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "F5,R2",
+      "name": "injected extra outer header fails with AuthenticationFailed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110011a0b6b65792d323032362d7631"
+          ],
+          [
+            "696e6a6563746564",
+            "6576696c"
+          ]
+        ],
+        "body_hex": "020202020202020202020202020202020202020202020202020202020202020250fb87ef5db388c46e6d2d8d82e862519d3af35ab39898ef0e861e247a56607ca843d7854ea72c5bb4bd4c91b79d281791434da2140a8b3eefc1cb44cbc38484c195df8da325f435ffac9a73"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "AuthenticationFailed",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "F5,R2",
+      "name": "mismatched encryption_context value fails with AuthenticationFailed",
+      "mode": "decrypt_only",
+      "encryption_context": {
+        "z-key": "last-ascii",
+        "a-key": "first-ascii",
+        "😀": "emoji-utf8-0xF0",
+        "": "pua-utf8-0xEE",
+        "stream": "tenant-b/events"
+      },
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110011a0b6b65792d323032362d7631"
+          ]
+        ],
+        "body_hex": "0808080808080808080808080808080808080808080808080808080808080808147676dae2b2272efec530e8f361a736afebce2bd0397c315db3efcec5f914f26f440c06aea028771ac7d634430239ffc9b1969a8a80e028007aaa6c400ce15e829fb42f319aea"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "AuthenticationFailed",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "F5,R2",
+      "name": "empty encryption_context fails to decrypt context-bound record with AuthenticationFailed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110011a0b6b65792d323032362d7631"
+          ]
+        ],
+        "body_hex": "0808080808080808080808080808080808080808080808080808080808080808147676dae2b2272efec530e8f361a736afebce2bd0397c315db3efcec5f914f26f440c06aea028771ac7d634430239ffc9b1969a8a80e028007aaa6c400ce15e829fb42f319aea"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "AuthenticationFailed",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "F2,F5,R2",
+      "name": "re-serialized equivalent s2-enc protobuf bytes fail AAD verification with AuthenticationFailed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "1a0b6b65792d323032362d763110010801"
+          ]
+        ],
+        "body_hex": "020202020202020202020202020202020202020202020202020202020202020250fb87ef5db388c46e6d2d8d82e862519d3af35ab39898ef0e861e247a56607ca843d7854ea72c5bb4bd4c91b79d281791434da2140a8b3eefc1cb44cbc38484c195df8da325f435ffac9a73"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "AuthenticationFailed",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "S2,R2",
+      "name": "body shorter than 80 bytes fails with Malformed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110011a0b6b65792d323032362d7631"
+          ]
+        ],
+        "body_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Malformed",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "F4,R2",
+      "name": "truncated protobuf inside decrypted PlaintextRecord fails with Malformed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110011a0b6b65792d323032362d7631"
+          ]
+        ],
+        "body_hex": "1414141414141414141414141414141414141414141414141414141414141414b4f07fe77c1b65418aaac4a8313d734468984cc9e10c860d0e5b72d5495a59d4821b9d96215ec039e698d4b9875c35f6343a615e"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Malformed",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "F4,R2",
+      "name": "empty inner header name inside decrypted PlaintextRecord fails with Malformed",
+      "mode": "decrypt_only",
+      "encryption_context": {},
+      "keys": {
+        "key-2026-v1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "wire": {
+        "headers": [
+          [
+            "73322d656e63",
+            "080110011a0b6b65792d323032362d7631"
+          ]
+        ],
+        "body_hex": "151515151515151515151515151515151515151515151515151515151515151584c6ad89d9581a9961e9000b29d66cda1f86d4a8a17fc87b0e78389e0dc806d5fe55b5247212f237372bede3256ee8bdf20de128866d1a36be67f7ec868c"
+      },
+      "expect": {
+        "decrypted": {
+          "kind": "not_decrypted",
+          "reason": "Malformed",
+          "key_id": "key-2026-v1",
+          "algorithm": "a256gcm-hkdf"
+        }
+      }
+    },
+    {
+      "rule": "W2,E1",
+      "name": "encrypted record exceeding 1 MiB metered bytes fails with ValidationError",
+      "mode": "encrypt_error",
+      "algorithm": "a256gcm-hkdf",
+      "encryption_context": {},
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [],
+        "body_len": 1048560
+      },
+      "expect": {
+        "error": "ValidationError"
+      }
+    },
+    {
+      "rule": "F1,E1",
+      "name": "unknown single empty-named command header fails with ValidationError instead of plaintext passthrough",
+      "mode": "encrypt_error",
+      "algorithm": "a256gcm-hkdf",
+      "encryption_context": {},
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [
+          [
+            "",
+            "756e6b6e6f776e5f636d64"
+          ]
+        ],
+        "body_hex": "7365637265742d626f6479"
+      },
+      "expect": {
+        "error": "ValidationError"
+      }
+    },
+    {
+      "rule": "F1,E1",
+      "name": "oversized fence command body (> 36 bytes) fails with ValidationError",
+      "mode": "encrypt_error",
+      "algorithm": "a256gcm-hkdf",
+      "encryption_context": {},
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [
+          [
+            "",
+            "66656e6365"
+          ]
+        ],
+        "body_hex": "78787878787878787878787878787878787878787878787878787878787878787878787878"
+      },
+      "expect": {
+        "error": "ValidationError"
+      }
+    },
+    {
+      "rule": "F1,E1",
+      "name": "non-UTF-8 fence command body fails with ValidationError",
+      "mode": "encrypt_error",
+      "algorithm": "a256gcm-hkdf",
+      "encryption_context": {},
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [
+          [
+            "",
+            "66656e6365"
+          ]
+        ],
+        "body_hex": "fffe"
+      },
+      "expect": {
+        "error": "ValidationError"
+      }
+    },
+    {
+      "rule": "F1,E1",
+      "name": "invalid trim command body (length != 8) fails with ValidationError",
+      "mode": "encrypt_error",
+      "algorithm": "a256gcm-hkdf",
+      "encryption_context": {},
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [
+          [
+            "",
+            "7472696d"
+          ]
+        ],
+        "body_hex": "010203"
+      },
+      "expect": {
+        "error": "ValidationError"
+      }
+    },
+    {
+      "rule": "F1,F4,E1",
+      "name": "multi-header record containing empty header name fails with ValidationError",
+      "mode": "encrypt_error",
+      "algorithm": "a256gcm-hkdf",
+      "encryption_context": {},
+      "key_id": "key-2026-v1",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "passthrough_headers": [],
+      "plaintext": {
+        "headers": [
+          [
+            "",
+            "78"
+          ],
+          [
+            "666f6f",
+            "626172"
+          ]
+        ],
+        "body_hex": "7061796c6f6164"
+      },
+      "expect": {
+        "error": "ValidationError"
+      }
+    },
+    {
+      "rule": "F3,E1",
+      "name": "passthrough header named s2-enc rejected with ValidationError",
+      "mode": "config_error",
+      "target": "passthrough_headers",
+      "input": {
+        "passthrough_headers": [
+          "73322d656e63"
+        ]
+      },
+      "expect": {
+        "error": "ValidationError"
+      }
+    },
+    {
+      "rule": "F3,E1",
+      "name": "passthrough header with empty name rejected with ValidationError",
+      "mode": "config_error",
+      "target": "passthrough_headers",
+      "input": {
+        "passthrough_headers": [
+          ""
+        ]
+      },
+      "expect": {
+        "error": "ValidationError"
+      }
+    },
+    {
+      "rule": "K3,E1",
+      "name": "static key with empty key_id rejected with ValidationError",
+      "mode": "config_error",
+      "target": "static_key",
+      "input": {
+        "key_id": "",
+        "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "expect": {
+        "error": "ValidationError"
+      }
+    },
+    {
+      "rule": "K3,E1",
+      "name": "static key with key_id over 512 bytes rejected with ValidationError",
+      "mode": "config_error",
+      "target": "static_key",
+      "input": {
+        "key_id": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+        "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+      },
+      "expect": {
+        "error": "ValidationError"
+      }
+    },
+    {
+      "rule": "K3,S1,E1",
+      "name": "static key with 31-byte key rejected with ValidationError",
+      "mode": "config_error",
+      "target": "static_key",
+      "input": {
+        "key_id": "k1",
+        "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e"
+      },
+      "expect": {
+        "error": "ValidationError"
+      }
+    },
+    {
+      "rule": "K3,E1",
+      "name": "static key with unpadded base64 rejected with ValidationError",
+      "mode": "config_error",
+      "target": "static_key_base64",
+      "input": {
+        "key_id": "k1",
+        "key_base64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "expect": {
+        "error": "ValidationError"
+      }
+    },
+    {
+      "rule": "K3,E1",
+      "name": "static key with url-safe base64 rejected with ValidationError",
+      "mode": "config_error",
+      "target": "static_key_base64",
+      "input": {
+        "key_id": "k1",
+        "key_base64": "-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_v7-_s="
+      },
+      "expect": {
+        "error": "ValidationError"
+      }
+    },
+    {
+      "rule": "K3,E1",
+      "name": "keyring with missing primary_key_id rejected with ValidationError",
+      "mode": "config_error",
+      "target": "keyring",
+      "input": {
+        "primary_key_id": "missing",
+        "keys": {
+          "k1": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        }
+      },
+      "expect": {
+        "error": "ValidationError"
+      }
+    }
+  ]
+}
