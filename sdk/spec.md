@@ -578,7 +578,7 @@ Optional monotonic timing callbacks (A10, R11) are opt-in observers configured o
 | Python | `float` seconds from `time.perf_counter()` | `on_append: Callable[[AppendTimingEvent], None] \| None`, `on_read: Callable[[ReadTimingEvent], None] \| None` |
 | TypeScript | `number` milliseconds from `performance.now()` (comparable within one JS realm/worker) | `onAppend?: (event: AppendTimingEvent) => void`, `onRead?: (event: ReadTimingEvent) => void` |
 | Go | `time.Time` from `time.Now()` (subtracted via `Sub`, using its monotonic reading) | `OnAppend func(AppendTimingEvent)`, `OnRead func(ReadTimingEvent)` |
-| Rust | `std::time::Instant` (captured via `tokio::time::Instant::now().into_std()` so paused-time tests work) | `TimingConfig` with `with_on_append` / `with_on_read` (and `without_on_append` / `without_on_read` to suppress inheritance), mirroring `RetryConfig::with_on_retry`; `AppendTimingEvent` and `ReadTimingEvent` are `Clone + Send + Sync + 'static`, with `records()` backed by `Arc<[RecordTiming]>` |
+| Rust | `tokio::time::Instant` | `TimingConfig` with `with_on_append` / `with_on_read` (and `without_on_append` / `without_on_read` to suppress inheritance), mirroring `RetryConfig::with_on_retry`; `AppendTimingEvent` and `ReadTimingEvent` are `Clone + Send + Sync + 'static`, with `records()` backed by `Arc<[RecordTiming]>` |
 
 ### Canceling a call
 
