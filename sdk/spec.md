@@ -23,6 +23,7 @@ Rules in this specification—and choices left to individual SDKs—are guided b
 | M | Managing basins, streams, access tokens, and network policies |
 | F | Forward compatibility |
 | L | Logging |
+| B | Benchmarking: same-process latency and throughput measurement (optional) |
 
 [Terms](#terms) and [Error model](#error-model) introduce the core concepts before the chapters. [Settings and constants](#settings-and-constants), [Server guarantees](#server-guarantees), [Languages](#languages), [Conformance](#conformance), and [Revisions](#revisions) follow them.
 
@@ -259,6 +260,21 @@ This chapter covers unary `append()`, `AppendSession` (batch-oriented), `Produce
    - **c. `acked_batches` (`AppendSession`) and `acked_records` (`Producer`).** Cumulative durably acknowledged batches or records, retained after close.
    - **d. `last_ack`.** Most recent durably acknowledged `AppendAck` (unknown before the first ack), retained after close.
    - **e. `status` (and `failure`).** One of `open` (accepting new work), `closing` (`close()` called with pending work still draining, A8a), `closed` (cleanly closed or cleanly aborted, A8a/A8c), or `failed` (closed due to a terminal failure or non-idle abort, A8b/A8c), carrying the session's failure (A8)—matching what `close()` fails with and what `SessionClosedError.failure` exposes (E6)—if and only if `status` is `failed`. Retained after close.
+10. **Timing (optional).** An SDK may expose monotonic lifecycle timing on `AppendAck` (`timing`: `AppendTiming`) and `RecordAck` (`timing`: `RecordTiming`), recorded from one process-wide monotonic clock shared with read timing (R11; see [Languages](#timing)). Timing metadata is strictly local to the client process and never mutates record bodies, headers, `timestamp`, or `metered_bytes` (C10, A2). Failed or aborted calls produce no ack timing; retry visibility remains covered by T11.
+    - **a. `AppendTiming`** (on `AppendAck` from `append()`, `AppendSession`, and `RecordAck.batch`):
+      - `submitted_at`: monotonic instant when `append()` or `AppendSession.submit()` took effect (A4, before waiting for A4a capacity; for Rust split `permit.submit()`, when `permit.submit()` was called; for a `Producer`'s owned `AppendSession`, when the batch completed under A5 and was handed to the session);
+      - `accepted_at`: monotonic instant when the batch was accepted after A4a capacity was granted (`submitted_at == accepted_at` on `append()`, Rust `permit.submit()`, and `Producer`-owned batches);
+      - `first_sent_at`: monotonic instant when the batch first crossed **Sent** (Terms) on any attempt;
+      - `sent_at`: monotonic instant when the batch crossed **Sent** (Terms) on the winning attempt whose ack settled it (`sent_at == first_sent_at` when settled on its first sent attempt);
+      - `acked_at`: monotonic instant when the valid `AppendAck` was received and passed A1 validation;
+      - `send_attempts`: count of attempts on which the batch crossed **Sent** (`≥ 1`; `1` when no retry occurred after sending, unaffected by T5a budget resets or planned T6 handovers that did not re-send the batch).
+
+      Instants must satisfy `submitted_at ≤ accepted_at ≤ first_sent_at ≤ sent_at ≤ acked_at`.
+    - **b. `RecordTiming`** (on `RecordAck` from `Producer`, paired with `RecordAck.batch.timing`):
+      - `submitted_at`: monotonic instant when `Producer.submit()` took effect (before waiting for A4a capacity; for Rust split `permit.submit()`, when `permit.submit()` was called);
+      - `accepted_at`: monotonic instant when the record was accepted into its batch after A4a capacity was granted.
+
+      Instants must satisfy `submitted_at ≤ accepted_at ≤ batch.timing.submitted_at`, letting callers isolate backpressure (`accepted_at − submitted_at`), lingering and batch packing (`batch.timing.submitted_at − accepted_at`), session queueing (`first_sent_at − batch.timing.submitted_at`), post-send retry overhead (`sent_at − first_sent_at`), and winning wire durability (`acked_at − sent_at`).
 
 **Example.** Batches A, B, and C are accepted in order; unless noted, A and B were sent and C was not. The last error is final. "closed" is `SessionClosedError`, `412` is from E2a, "aborted" is `AbortedError`, and `Indefinite(x)` is `IndefiniteAppendError` wrapping `x`:
 
@@ -318,6 +334,7 @@ This chapter covers `read()`, `check_tail()`, and `ReadSession`. Rules R1, R2, a
     - **b.** Until the first valid record batch or heartbeat resolves `next_seq_num`, retries resend the original start (`timestamp`, `tail_offset`, omitted start, or clamped `seq_num`) and `clamp` unchanged; afterward, `clamp` and the original start are never re-evaluated.
     - **c.** `count` and `bytes` apply across the entire session, not per request, so each new request asks only for the remaining budget. As records are fetched, remaining `count` and `bytes` saturate at `0` (any extra records in a batch that crosses `0` are still delivered); when remaining `count` or `bytes` reaches `0` on a received batch, the current attempt ends immediately (T10) and the stop condition is met once that batch's records are delivered (R9a).
     - **d.** When `wait` is set, the SDK tracks a monotonic idle clock—measured since the session last fetched a record, or, if none has been fetched yet, since it received its first heartbeat (`0` if neither has happened yet; heartbeats do not restart this clock). Each new request sends `remaining_wait = max(0, wait - elapsed)` rounded up to whole seconds. Only the server ends a session for `wait`: a clean end finishes the session (R9a), except when a request sent a reduced `remaining_wait < wait`, fetched at least one record, and ends cleanly while caught up (`is_caught_up`, R7c) with the recomputed `remaining_wait > 0`—in which case the session restarts the idle clock and continues on a new request with the full configured `wait` without consuming retry budget or backing off (T9).
+11. **Timing (optional).** An SDK may expose a monotonic `received_at` instant on `ReadBatch` and `SequencedRecord` (see [Languages](#timing)), recorded from the same process-wide monotonic clock as append timing (A10). On unary `read()` (R3) and `ReadSession` / batch views (R6, R6a), `received_at` is captured when the batch is decoded and passes R6 validation—before per-record consumer iteration pulls later records from that batch—and every `SequencedRecord` yielded from that batch carries the batch's `received_at`. Joining A10 and R11 in memory on `seq_num` within one process measures clock-skew-free end-to-end latency from any append boundary (`received_at − sent_at`, `received_at − accepted_at`, or `received_at − submitted_at`) without modifying record payloads or timestamps; because a read session may receive a record before the writer receives its `AppendAck`, `received_at` may precede `acked_at`.
 
 **Example.** A stream holds records 0–4 (tail is 5). A read session starts at sequence number 0 with `wait` set:
 
@@ -373,6 +390,31 @@ A released SDK continues working against newer server versions.
 1. **Off by default.** The SDK logs through the language's standard logging facility and emits nothing unless enabled by the application.
 2. **Debug or finer.** The SDK logs only at debug level or finer, including for retries, reconnects, and errors. Errors are delivered to the caller as errors, not as log messages.
 3. **Secrets.** Record bodies, access tokens, and encryption keys never appear in log output or SDK-generated error messages (distinct from verbatim server or proxy error bodies surfaced per E2). Tokens and keys are also redacted when a client, handle, or settings object is formatted or printed.
+
+## B. Benchmarking
+
+This chapter covers an optional same-process stream benchmark built on A10 and R11 so latency and throughput measurements are directly comparable across SDKs, runtimes, and transports (see [Languages](#benchmarking)).
+
+1. **Stream benchmark (optional).** An SDK may expose a `benchmark()` helper for a stream handle (or dedicated submodule) that measures write throughput, durable ack latency, and same-process write-to-read end-to-end latency using one process-wide monotonic clock (A10, R11).
+   - **a. Options and validation.** Options are validated eagerly (C2) before opening any session or sending any request:
+     - `record_bytes`: target metered size per generated record (`8` bytes to `max_batch_bytes`, D3, A2a; default `1024` bytes);
+     - stop bound: a finite `duration` (`> 0`) or `count` (`≥ 1`), plus optional `warmup` records or duration excluded from reported latency summaries (default `0`);
+     - `target_bytes_per_sec`: optional write rate cap (`> 0` when set);
+     - `read`: whether to run a live `ReadSession` alongside writes to measure end-to-end latency (default `true`);
+     - optional `Producer` batching options (`linger`, `max_batch_records`, `max_batch_bytes`, `max_unacked_bytes`, A3b).
+   - **b. Measurement procedure.**
+     - *Reader readiness barrier:* when `read` is enabled, open a `ReadSession` (or batch view, R6a) at the stream tail (`tail_offset = 0`, `clamp = true`, R1) and drain `until_caught_up()` (R8) before submitting timed records, so initial reader connection setup does not inflate early end-to-end samples.
+     - *In-process `seq_num` correlation:* submit generated records through `Producer` (or `AppendSession`) and join each record's A10 ack timing with its R11 `received_at` strictly by `seq_num` in memory, handling both ack-before-read and read-before-ack arrival order. Never encode monotonic clocks into `AppendRecord.timestamp` or require custom timing headers (supplying a current wall-clock timestamp only when required by `client-require` stream configuration).
+     - *Retry accounting:* count write retries (`send_attempts > 1`, A10) and read retries (T11) occurring during the timed window. Samples whose read leg spans a read-session retry are excluded from steady-state end-to-end percentiles (or reported separately) and reflected in `read_retries` so reconnect backoffs are never silently averaged into steady-state latency.
+     - *Clean teardown:* drain accepted writes (`close()`, A8a), wait for the reader (when enabled) to deliver through the writer's final `end.seq_num` (respecting caller cancellation, T8), and close the reader (R9b) before returning.
+   - **c. Result (`BenchmarkResult`).** Reports:
+     - totals: `records`, `metered_bytes`, `elapsed`, `warmup_records`, `write_retries`, and `read_retries`;
+     - latency summaries (`count`, `min`, `p50`, `p90`, `p99`, `max`) separated by start anchor so client queueing is never conflated with durable wire latency:
+       - `ack_wire`: `acked_at − sent_at` (winning durable wire + server write RTT);
+       - `ack_total`: `acked_at − submitted_at` (caller-perceived durability including backpressure, linger/packing, session queueing, and retries);
+       - `e2e_wire` (when `read` is enabled): `received_at − sent_at` (clamped at `0`);
+       - `e2e_total` (when `read` is enabled): `received_at − submitted_at` (clamped at `0`);
+       - optional stage summaries (`backpressure`, `linger`, `queue`, `retry`) derived directly from A10.
 
 ## Settings and constants
 
@@ -545,6 +587,28 @@ Optional event iteration (R6d) exposes records (or non-empty batches, R6a) along
 | Rust | `next_event(&mut self)`: returns `Option<Result<ReadEvent, ReadError>>` (`ReadEvent::Record` / `ReadEvent::Heartbeat`) or `Option<Result<ReadBatchEvent, ReadError>>` (`ReadBatchEvent::Batch` / `ReadBatchEvent::Heartbeat`) |
 
 In TypeScript, `nextEvent()` shares `untilCaughtUp()`'s single-consumer guard—failing with `TypeError` if used concurrently with a locked stream (`session.locked`), `untilCaughtUp()`, or another `nextEvent()` call (R6c)—and drains any item already enqueued in the `ReadableStream` queue (for example, after `reader.releaseLock()` mid-`pull()`) before pulling from the internal engine so interleaving never delivers out of order.
+
+### Timing
+
+Optional monotonic timing (A10, R11) uses each language's standard monotonic clock so instants captured across appends and reads in the same process can be subtracted directly:
+
+| Language | Monotonic instant type (A10, R11) | Accessors (optional) |
+|---|---|---|
+| Python | `float` seconds from `time.monotonic()` | `ack.timing` (`AppendTiming` / `RecordTiming`), `batch.received_at`, `record.received_at` |
+| TypeScript | `number` milliseconds from `performance.now()` | `ack.timing` (`AppendTiming` / `RecordTiming`), `batch.receivedAt`, `record.receivedAt` |
+| Go | `time.Time` from `time.Now()` (subtracted via `Sub`, using its monotonic reading) | `ack.Timing` (`*AppendTiming` / `*RecordTiming`), `batch.ReceivedAt`, `record.ReceivedAt` |
+| Rust | `std::time::Instant` | `ack.timing()` (`AppendTiming` / `RecordTiming`), `batch.received_at()`, `record.received_at()` |
+
+### Benchmarking
+
+Optional stream benchmarking (B1) may live either on the stream handle or in a dedicated submodule/subpath so core bundles stay minimal:
+
+| Language | Shape (B1, optional) |
+|---|---|
+| Python | `await stream.benchmark(...)` (or `s2_sdk.bench.benchmark(stream, ...)`) returning `BenchmarkResult` |
+| TypeScript | `await stream.benchmark(...)` (or `@s2-dev/streamstore/bench`) returning `BenchmarkResult` |
+| Go | `stream.Benchmark(ctx, opts)` (or `s2bench.Run(ctx, stream, opts)`) returning `(*BenchmarkResult, error)` |
+| Rust | `stream.benchmark(opts).await` (or `s2_sdk::bench::benchmark(&stream, opts).await`) returning `Result<BenchmarkResult, BenchmarkError>` |
 
 ### Canceling a call
 
