@@ -727,6 +727,25 @@
     },
     {
       "rule": "T6b",
+      "name": "403 with server_draining after a partial ack fails the pending batch without resending",
+      "mode": "session",
+      "transport": "s2s",
+      "steps": [
+        {"op": "submit", "id": "a", "records": [{"body_len": 0}], "match_seq_num": "0", "expect": "accepted"},
+        {"op": "submit", "id": "b", "records": [{"body_len": 0}], "match_seq_num": "1", "expect": "accepted"},
+        {"op": "expect_request", "attempt": 1},
+        {"op": "expect_send", "record_count": 1, "match_seq_num": "0"},
+        {"op": "expect_send", "record_count": 1, "match_seq_num": "1"},
+        {"op": "send_ack", "start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}},
+        {"op": "await", "id": "a", "expect": {"ack": {"start": {"seq_num": "0", "timestamp": "100"}, "end": {"seq_num": "1", "timestamp": "100"}, "tail": {"seq_num": "1", "timestamp": "100"}}}},
+        {"op": "send_error", "status": 403, "code": "server_draining", "message": "forbidden"},
+        {"op": "expect_attempt_closed"},
+        {"op": "await", "id": "b", "expect": {"error": {"type": "ServerError", "status": 403, "code": "server_draining", "has_no_side_effects": false, "is_retryable": false, "root_cause": "ServerError"}}},
+        {"op": "close", "id": "c1", "expect": {"error": {"type": "ServerError", "status": 403, "code": "server_draining", "has_no_side_effects": false, "is_retryable": false, "root_cause": "ServerError"}}}
+      ]
+    },
+    {
+      "rule": "T6b",
       "name": "server_draining after partial ack resets budget and resends only pending batch with attempt 1",
       "mode": "session",
       "transport": "s2s",

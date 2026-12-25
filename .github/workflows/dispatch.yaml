@@ -23,7 +23,6 @@ jobs:
           - "s2-sdk-typescript"
           - "s2-sdk-go"
           - "s2-sdk-python"
-          - "s2-sdk-blood"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
