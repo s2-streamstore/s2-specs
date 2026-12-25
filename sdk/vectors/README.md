@@ -1,6 +1,6 @@
 # SDK Conformance Vectors
 
-Shared data-driven test cases for rules in the [SDK specification](../spec.md). Every SDK runs all vectors through its `s2-specs` submodule; failing any case means the corresponding rule is not satisfied (see [Conformance](../spec.md#conformance)).
+Shared data-driven test cases for rules in the [SDK specification](../spec.md). Every supported SDK (Python, TypeScript, Go, and Rust) runs all applicable vectors through its `s2-specs` submodule; failing any case means the corresponding rule is not satisfied. Experimental SDKs may run the subset matching the features they implement without adding experimental-only runner branches here (see [Conformance](../spec.md#conformance)). Runner notes below are scoped to the four supported SDKs.
 
 Each file contains `{"cases": [...]}`. Every case specifies the `rule` ID it tests, and most include a descriptive `name`.
 

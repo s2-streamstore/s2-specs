@@ -3,6 +3,8 @@
     {"rule": "D4", "name": "RFC 3339 lower boundary (year 0000)", "field": "access_token.expires_at", "epoch_secs": "-62167219200", "expect": "valid"},
     {"rule": "D4", "name": "RFC 3339 year 0001 lower boundary", "field": "access_token.expires_at", "epoch_secs": "-62135596800", "expect": "valid"},
     {"rule": "D4", "name": "RFC 3339 typical timestamp", "field": "access_token.expires_at", "epoch_secs": "1780315200", "expect": "valid"},
+    {"rule": "D4", "name": "RFC 3339 typical timestamp with sub-second precision", "field": "access_token.expires_at", "epoch_secs": "1780315200", "subsec_millis": 123, "expect": "valid"},
+    {"rule": "D4", "name": "RFC 3339 one millisecond before the epoch", "field": "access_token.expires_at", "epoch_secs": "-1", "subsec_millis": 999, "expect": "valid"},
     {"rule": "D4", "name": "RFC 3339 upper boundary representable across all SDKs", "field": "access_token.expires_at", "epoch_secs": "253402207200", "expect": "valid"},
     {"rule": "D4", "name": "RFC 3339 upper boundary (year 9999)", "field": "access_token.expires_at", "epoch_secs": "253402300799", "expect": "valid"},
     {"rule": "D4", "name": "RFC 3339 upper boundary with sub-second precision", "field": "access_token.expires_at", "epoch_secs": "253402300799", "subsec_millis": 999, "expect": "valid"},
